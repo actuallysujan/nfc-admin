@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/store/auth.context";
 import {
@@ -137,6 +138,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/profile"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Eye className="h-4 w-4 text-slate-600" />
+              View Profile
+            </Link>
+
             <Button variant="outline" size="icon" aria-label="Notifications"
               disabled title="Notifications coming soon">
               <Bell className="h-4 w-4" />

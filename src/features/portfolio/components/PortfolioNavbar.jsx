@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, LogOut, Pencil, RefreshCw, Share2, Check } from "lucide-react";
+import { ArrowLeft, CreditCard, LogOut, Pencil, RefreshCw, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/store/auth.context";
+import { ROLES } from "@/store/auth.constants";
 
 const NAV_LINKS = [
   { href: "#about", label: "About" },
@@ -16,8 +17,11 @@ const NAV_LINKS = [
 
 export function PortfolioNavbar({ fullName, onRefresh, isRefreshing }) {
   const router = useRouter();
-  const { logout, user } = useAuth();
+  const { logout, user, role } = useAuth();
   const [copied, setCopied] = useState(false);
+
+  const isAdmin =
+    role === ROLES.SUPER_ADMIN || role === ROLES.ADMIN;
 
   const handleLogout = () => {
     logout();
@@ -62,6 +66,16 @@ export function PortfolioNavbar({ fullName, onRefresh, isRefreshing }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          {/* Back to Dashboard — only shown for SUPER_ADMIN / ADMIN */}
+          {isAdmin && (
+            <Link
+              href="/admin/dashboard"
+              className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-100 transition-colors hover:bg-white/15 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Dashboard
+            </Link>
+          )}
           <Button
             type="button"
             variant="ghost"

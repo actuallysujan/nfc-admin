@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { Eye, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RoleGuard } from "@/features/auth/components/RoleGuard";
@@ -54,6 +54,19 @@ function AdminShell({ children }) {
             >
               <LayoutDashboard className="h-4 w-4" />
               Dashboard
+            </Link>
+
+            <Link
+              href="/profile"
+              className={cn(
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                pathname === "/profile"
+                  ? "bg-slate-900 text-white"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              )}
+            >
+              <Eye className="h-4 w-4" />
+              View Profile
             </Link>
           </nav>
         </div>
