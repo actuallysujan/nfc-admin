@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, LogOut, Pencil, RefreshCw } from "lucide-react";
+import { CreditCard, LogOut, Pencil, RefreshCw, Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/store/auth.context";
 
@@ -15,11 +16,25 @@ const NAV_LINKS = [
 
 export function PortfolioNavbar({ fullName, onRefresh, isRefreshing }) {
   const router = useRouter();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const [copied, setCopied] = useState(false);
 
   const handleLogout = () => {
     logout();
     router.replace("/login");
+  };
+
+  const handleShare = async () => {
+    const shareUrl = user?.userId
+      ? `${window.location.origin}/u/${user.userId}`
+      : window.location.href;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard not available
+    }
   };
 
   return (
@@ -60,6 +75,30 @@ export function PortfolioNavbar({ fullName, onRefresh, isRefreshing }) {
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
             />
+          </Button>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleShare}
+            title="Copy shareable portfolio link"
+            className={`transition-all ${
+              copied
+                ? "bg-green-500 text-white hover:bg-green-400"
+                : "border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
+            }`}
+          >
+            {copied ? (
+              <>
+                <Check className="mr-1.5 h-3.5 w-3.5" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Share2 className="mr-1.5 h-3.5 w-3.5" />
+                Share
+              </>
+            )}
           </Button>
 
           <Link
