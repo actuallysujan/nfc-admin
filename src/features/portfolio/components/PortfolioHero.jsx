@@ -63,12 +63,12 @@ export function PortfolioHero({ profile }) {
       <AmberSquiggle className="pointer-events-none absolute right-[8%] top-[56%] hidden h-7 w-14 -rotate-6 opacity-90 sm:block" />
 
       {/* Center hero typography */}
-      <div className="relative my-auto flex flex-col items-center py-12 text-center">
-        <div className="relative inline-block">
-          <h1 className="portfolio-display select-none text-[4.25rem] text-white sm:text-[7.5rem] md:text-[9.5rem] lg:text-[11rem]">
+      <div className="relative my-auto flex flex-col items-center py-8 text-center sm:py-12">
+        <div className="relative inline-block max-w-full">
+          <h1 className="portfolio-display select-none text-[3.35rem] leading-none text-white sm:text-[7.5rem] md:text-[9.5rem] lg:text-[11rem]">
             PORTFOLIO
           </h1>
-          <p className="portfolio-script pointer-events-none absolute left-1/2 top-[58%] w-full -translate-x-1/2 -translate-y-1/2 -rotate-3 text-4xl font-bold sm:text-6xl md:text-7xl">
+          <p className="portfolio-script pointer-events-none absolute left-1/2 top-[58%] w-full -translate-x-1/2 -translate-y-1/2 -rotate-3 text-3xl font-bold sm:text-6xl md:text-7xl">
             {subtitle}
           </p>
         </div>

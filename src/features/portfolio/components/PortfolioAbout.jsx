@@ -25,7 +25,7 @@ export function PortfolioAbout({ profile }) {
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24"
+      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 md:py-24"
     >
       <div className="mb-10 flex items-center justify-between text-xs font-medium text-amber-400">
         <span>{fullName}</span>

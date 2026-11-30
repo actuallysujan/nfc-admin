@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -23,6 +23,11 @@ import { useUpdateProfile } from "@/features/portfolio/hooks/useUpdateProfile";
 import { editProfileSchema } from "@/features/portfolio/schemas/profile.schema";
 import { ProfilePictureManager } from "@/features/portfolio/components/ProfilePictureManager";
 import { GalleryManager } from "@/features/portfolio/components/GalleryManager";
+import { TemplateSelectorCard } from "@/features/portfolio/components/TemplateSelectorCard";
+import {
+  TEMPLATE_IDS,
+  resolveActiveTemplate,
+} from "@/features/portfolio/templates/template.constants";
 import { useAuth } from "@/store/auth.context";
 import "@/features/portfolio/styles/portfolio.css";
 
@@ -37,6 +42,9 @@ export function EditProfileScreen() {
   const router = useRouter();
   const { logout } = useAuth();
   const { profile, isLoading } = usePortfolioProfile();
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const activeTemplate =
+    selectedTemplate ?? resolveActiveTemplate({ profile });
   const {
     saveProfile,
     isSavingProfile,
@@ -141,6 +149,8 @@ export function EditProfileScreen() {
     router.replace("/login");
   };
 
+  const isMidnight = activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO;
+
   if (isLoading) {
     return (
       <div className="portfolio-canvas flex min-h-screen flex-col items-center justify-center gap-3">
@@ -153,14 +163,32 @@ export function EditProfileScreen() {
   }
 
   return (
-    <div className="portfolio-canvas">
+    <div
+      className={isMidnight ? "min-h-screen text-slate-100" : "portfolio-canvas"}
+      style={
+        isMidnight
+          ? {
+              background:
+                "radial-gradient(circle at 75% 15%, #0c2d48 0%, #061626 42%, #030912 100%)",
+            }
+          : undefined
+      }
+    >
       <div className="relative z-10 min-h-screen pb-16">
         {/* Top Bar */}
-        <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090b]/85 backdrop-blur-md">
+        <header
+          className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
+            isMidnight
+              ? "border-sky-400/15 bg-[#040e1a]/85"
+              : "border-white/10 bg-[#09090b]/85"
+          }`}
+        >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <Link
               href="/profile"
-              className="inline-flex items-center gap-2 text-sm font-medium text-zinc-200 transition-colors hover:text-amber-400"
+              className={`inline-flex items-center gap-2 text-sm font-medium text-zinc-200 transition-colors ${
+                isMidnight ? "hover:text-sky-300" : "hover:text-amber-400"
+              }`}
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Portfolio
@@ -185,7 +213,13 @@ export function EditProfileScreen() {
             <h1 className="portfolio-display text-4xl text-white sm:text-6xl">
               UPDATE PROFILE
             </h1>
-            <p className="portfolio-script -mt-3 text-3xl font-bold sm:-mt-4 sm:text-4xl">
+            <p
+              className={`-mt-2 text-2xl font-bold sm:-mt-3 sm:text-3xl ${
+                isMidnight
+                  ? "tracking-wider text-sky-300 uppercase"
+                  : "portfolio-script"
+              }`}
+            >
               Personalize Your Portfolio
             </p>
           </div>
@@ -198,6 +232,13 @@ export function EditProfileScreen() {
             onDelete={deleteProfilePicture}
             isUploading={isUploadingPicture}
             isDeleting={isDeletingPicture}
+          />
+
+          {/* Portfolio Template Selector */}
+          <TemplateSelectorCard
+            userId={profile?.userId}
+            activeTemplate={activeTemplate}
+            onChange={setSelectedTemplate}
           />
 
           {/* Main Profile Details Form */}
@@ -535,7 +576,11 @@ export function EditProfileScreen() {
                 type="submit"
                 size="lg"
                 disabled={isSavingProfile}
-                className="h-11 bg-amber-500 px-8 font-bold text-zinc-950 hover:bg-amber-400"
+                className={`h-11 px-8 font-bold ${
+                  isMidnight
+                    ? "bg-[#bae6fd] text-[#041222] hover:bg-sky-200"
+                    : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
+                }`}
               >
                 {isSavingProfile ? (
                   <>

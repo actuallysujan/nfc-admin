@@ -32,14 +32,14 @@ export function PortfolioSkillsAndCareer({ profile }) {
   return (
     <section
       id="skills"
-      className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24"
+      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 md:py-24"
     >
-      <div className="mb-10 text-center">
+      <div className="mb-8 text-center sm:mb-10">
         <div className="relative inline-block">
-          <h2 className="portfolio-display text-5xl text-white sm:text-7xl">
+          <h2 className="portfolio-display text-4xl text-white sm:text-7xl">
             SKILLS &amp; EXPERIENCE
           </h2>
-          <p className="portfolio-script -mt-4 text-4xl font-bold sm:-mt-6 sm:text-5xl">
+          <p className="portfolio-script -mt-3 text-3xl font-bold sm:-mt-6 sm:text-5xl">
             {scriptLabel}
           </p>
         </div>

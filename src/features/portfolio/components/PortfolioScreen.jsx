@@ -3,17 +3,21 @@
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePortfolioProfile } from "@/features/portfolio/hooks/usePortfolioProfile";
+import { usePortfolioTheme } from "@/features/portfolio/hooks/usePortfolioTheme";
 import { PortfolioNavbar } from "@/features/portfolio/components/PortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
 import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
+import { MidnightStudioTemplate } from "@/features/portfolio/components/templates/MidnightStudioTemplate";
+import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import "@/features/portfolio/styles/portfolio.css";
 
 export function PortfolioScreen() {
   const { profile, isLoading, isFetching, error, refetch } =
     usePortfolioProfile();
+  const { activeTemplate } = usePortfolioTheme({ profile });
 
   if (isLoading) {
     return (
@@ -48,14 +52,23 @@ export function PortfolioScreen() {
     [profile?.fullName, profile?.lastName].filter(Boolean).join(" ") ||
     profile?.name;
 
+  const navbar = (
+    <PortfolioNavbar
+      fullName={fullName}
+      onRefresh={() => refetch()}
+      isRefreshing={isFetching}
+      activeTemplate={activeTemplate}
+    />
+  );
+
+  if (activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO) {
+    return <MidnightStudioTemplate profile={profile} navbar={navbar} />;
+  }
+
   return (
     <div className="portfolio-canvas">
       <div className="relative z-10">
-        <PortfolioNavbar
-          fullName={fullName}
-          onRefresh={() => refetch()}
-          isRefreshing={isFetching}
-        />
+        {navbar}
         <PortfolioHero profile={profile} />
         <PortfolioAbout profile={profile} />
         <PortfolioSkillsAndCareer profile={profile} />

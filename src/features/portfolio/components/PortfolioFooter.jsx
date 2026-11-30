@@ -27,11 +27,11 @@ export function PortfolioFooter({ profile }) {
   return (
     <footer id="contact" className="relative pt-16">
       <div className="mx-auto max-w-6xl px-4 pb-16 text-center sm:px-6">
-        <div className="relative inline-block">
-          <p className="portfolio-script relative z-10 -mb-4 text-3xl font-bold sm:-mb-7 sm:text-5xl">
+        <div className="relative inline-block max-w-full">
+          <p className="portfolio-script relative z-10 -mb-3 text-3xl font-bold sm:-mb-7 sm:text-5xl">
             For Attention
           </p>
-          <h2 className="portfolio-display text-[3.5rem] text-white sm:text-[6.5rem] md:text-[8.5rem]">
+          <h2 className="portfolio-display text-[2.85rem] text-white sm:text-[6.5rem] md:text-[8.5rem]">
             THANK YOU
           </h2>
         </div>
@@ -47,16 +47,16 @@ export function PortfolioFooter({ profile }) {
 
       {/* Torn white paper bottom contact strip */}
       <div className="portfolio-paper-sheet portfolio-paper-torn-top px-4 pb-10 pt-12 sm:px-6">
-        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-3">
+        <div className="mx-auto grid max-w-5xl gap-3 sm:grid-cols-3 sm:gap-4">
           <button
             type="button"
             onClick={() => copyValue("phone", phone)}
-            className="flex items-center justify-center gap-3 rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
+            className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
               <Phone className="h-4 w-4" />
             </span>
-            <span className="truncate">{phone}</span>
+            <span className="min-w-0 truncate">{phone}</span>
             {copiedField === "phone" ? (
               <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-emerald-600" />
             ) : (
@@ -66,22 +66,22 @@ export function PortfolioFooter({ profile }) {
             )}
           </button>
 
-          <div className="flex items-center justify-center gap-3 rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900">
+          <div className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
               <MapPin className="h-4 w-4" />
             </span>
-            <span className="truncate">{address}</span>
+            <span className="min-w-0 truncate">{address}</span>
           </div>
 
           <button
             type="button"
             onClick={() => copyValue("email", email)}
-            className="flex items-center justify-center gap-3 rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
+            className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
               <Mail className="h-4 w-4" />
             </span>
-            <span className="truncate">{email}</span>
+            <span className="min-w-0 truncate">{email}</span>
             {copiedField === "email" ? (
               <Check className="ml-auto h-3.5 w-3.5 shrink-0 text-emerald-600" />
             ) : (

@@ -2,22 +2,28 @@
 
 import { Loader2, AlertCircle } from "lucide-react";
 import { usePublicProfile } from "@/features/portfolio/hooks/usePublicProfile";
+import { usePortfolioTheme } from "@/features/portfolio/hooks/usePortfolioTheme";
 import { PublicPortfolioNavbar } from "@/features/portfolio/components/PublicPortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
 import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
+import { MidnightStudioTemplate } from "@/features/portfolio/components/templates/MidnightStudioTemplate";
+import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import "@/features/portfolio/styles/portfolio.css";
 
 /**
  * Public (unauthenticated) portfolio view rendered at /u/[userId].
  * No edit, no refresh, no logout — read-only.
  */
-export function PublicPortfolioScreen({ userId }) {
+export function PublicPortfolioScreen({ userId, templateParam = "" }) {
   const { data: profile, isLoading, error } = usePublicProfile(userId);
+  const { activeTemplate } = usePortfolioTheme({
+    profile,
+    searchTemplate: templateParam,
+  });
 
-  /* ── Loading ── */
   if (isLoading) {
     return (
       <div className="portfolio-canvas flex min-h-screen flex-col items-center justify-center gap-3">
@@ -27,7 +33,6 @@ export function PublicPortfolioScreen({ userId }) {
     );
   }
 
-  /* ── Error / Not Found ── */
   if (error || !profile) {
     const isNotFound = error?.message?.toLowerCase().includes("not found");
     return (
@@ -47,7 +52,6 @@ export function PublicPortfolioScreen({ userId }) {
     );
   }
 
-  /* ── Profile inactive ── */
   if (!profile.isActive) {
     return (
       <div className="portfolio-canvas flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
@@ -66,10 +70,21 @@ export function PublicPortfolioScreen({ userId }) {
     [profile.fullName, profile.lastName].filter(Boolean).join(" ") ||
     profile.name;
 
+  const navbar = (
+    <PublicPortfolioNavbar
+      fullName={fullName}
+      activeTemplate={activeTemplate}
+    />
+  );
+
+  if (activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO) {
+    return <MidnightStudioTemplate profile={profile} navbar={navbar} />;
+  }
+
   return (
     <div className="portfolio-canvas">
       <div className="relative z-10">
-        <PublicPortfolioNavbar fullName={fullName} />
+        {navbar}
         <PortfolioHero profile={profile} />
         <PortfolioAbout profile={profile} />
         <PortfolioSkillsAndCareer profile={profile} />
