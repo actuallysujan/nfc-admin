@@ -23,11 +23,7 @@ export const profileApi = {
     const { data } = await apiClient.put(
       API_ENDPOINTS.AUTH.PROFILE_PICTURE,
       formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
 
     return {
@@ -44,6 +40,48 @@ export const profileApi = {
     };
   },
 
+  uploadResume: async (file) => {
+    const formData = new FormData();
+    formData.append("resume", file);
+
+    const { data } = await apiClient.put(
+      API_ENDPOINTS.AUTH.PROFILE_RESUME,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+
+    return {
+      message: data.message,
+      user: normalizeAuthUser(data.user),
+    };
+  },
+
+  deleteResume: async () => {
+    const { data } = await apiClient.delete(API_ENDPOINTS.AUTH.PROFILE_RESUME);
+    return {
+      message: data.message,
+      user: normalizeAuthUser(data.user),
+    };
+  },
+
+  uploadProjectImages: async (files) => {
+    const formData = new FormData();
+    files.forEach((file) => {
+      formData.append("images", file);
+    });
+
+    const { data } = await apiClient.post(
+      API_ENDPOINTS.AUTH.PROFILE_PROJECT_IMAGES,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+
+    return {
+      message: data.message,
+      images: normalizeImages(data.images),
+    };
+  },
+
   uploadGalleryImages: async (files, captions = []) => {
     const formData = new FormData();
     files.forEach((file) => {
@@ -56,13 +94,8 @@ export const profileApi = {
     const { data } = await apiClient.post(
       API_ENDPOINTS.AUTH.PROFILE_IMAGES,
       formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      }
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
-    
 
     return {
       message: data.message,
@@ -91,5 +124,24 @@ export const profileApi = {
       message: data.message,
       images: normalizeImages(data.images),
     };
+  },
+
+  getOwnMessages: async () => {
+    const { data } = await apiClient.get(API_ENDPOINTS.AUTH.PROFILE_MESSAGES);
+    return Array.isArray(data.messages) ? data.messages : [];
+  },
+
+  markMessageRead: async (messageId) => {
+    const { data } = await apiClient.patch(
+      API_ENDPOINTS.AUTH.PROFILE_MESSAGE_READ(messageId)
+    );
+    return data;
+  },
+
+  deleteOwnMessage: async (messageId) => {
+    const { data } = await apiClient.delete(
+      API_ENDPOINTS.AUTH.PROFILE_MESSAGE_BY_ID(messageId)
+    );
+    return data;
   },
 };

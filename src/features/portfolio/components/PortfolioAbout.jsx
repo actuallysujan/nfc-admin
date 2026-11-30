@@ -14,7 +14,7 @@ function getInitials(name = "") {
     .join("");
 }
 
-export function PortfolioAbout({ profile }) {
+export function PortfolioAbout({ profile, extras }) {
   const fullName =
     [profile?.fullName, profile?.lastName].filter(Boolean).join(" ") ||
     profile?.name ||
@@ -51,6 +51,12 @@ export function PortfolioAbout({ profile }) {
               `My name is ${fullName}. This portfolio showcases my professional background, skills, and curated work connected to my NFC Smart Business Card.`}
           </p>
 
+          {extras?.whatImGoodAt && (
+            <p className="text-xs font-medium text-amber-300 sm:text-sm">
+              What I&apos;m good at: <span className="text-zinc-200">{extras.whatImGoodAt}</span>
+            </p>
+          )}
+
           <div className="flex flex-wrap gap-3 pt-2">
             {profile?.currentPosition && (
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-200">
@@ -63,6 +69,13 @@ export function PortfolioAbout({ profile }) {
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-200">
                 <MapPin className="h-3.5 w-3.5 text-amber-400" />
                 <span>{profile.permanentAddress}</span>
+              </div>
+            )}
+
+            {extras?.availability && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-300">
+                <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                <span>{extras.availability}</span>
               </div>
             )}
           </div>

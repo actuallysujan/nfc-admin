@@ -2,10 +2,7 @@ import { API_BASE_URL } from "@/config/env";
 
 /**
  * BFF Route Handler — Public profile by userId.
- * Calls the backend's public endpoint GET /auth/public/users/:userId (no token required).
- * If that fails and API_SERVICE_TOKEN is configured, falls back to GET /auth/users/:userId.
- *
- * GET /api/public/profile/:userId
+ * Calls GET /auth/public/users/:userId (no token required).
  */
 export async function GET(_request, { params }) {
   const { userId } = await params;
@@ -18,13 +15,11 @@ export async function GET(_request, { params }) {
   const serviceToken = process.env.API_SERVICE_TOKEN;
 
   try {
-    // 1. First attempt: call the backend's dedicated public endpoint (no auth needed)
     let res = await fetch(`${baseUrl}/auth/public/users/${userId}`, {
       headers: { "Content-Type": "application/json" },
       next: { revalidate: 60 },
     });
 
-    // 2. Fallback: if public route is unavailable or 404, try protected endpoint with serviceToken if provided
     if (!res.ok && serviceToken) {
       res = await fetch(`${baseUrl}/auth/users/${userId}`, {
         headers: {
@@ -46,24 +41,38 @@ export async function GET(_request, { params }) {
     const data = await res.json();
     const user = data.user || data || {};
 
-    // Strip sensitive fields before sending to client
     const publicUser = {
       userId: user.userId || user._id || userId,
       name: user.name || user.fullName || "",
       fullName: user.fullName || user.name || "",
       lastName: user.lastName || "",
+      email: user.email || "",
       bio: user.bio || "",
+      valueStatement: user.valueStatement || "",
+      location: user.location || "",
+      availability: user.availability || "",
+      whatImGoodAt: user.whatImGoodAt || "",
+      nowLine: user.nowLine || "",
       mobileNumber: user.mobileNumber || "",
       permanentAddress: user.permanentAddress || "",
       currentPosition: user.currentPosition || "",
       profileImage: user.profileImage || "",
+      resumeUrl: user.resumeUrl || "",
+      resumeFilename: user.resumeFilename || "",
+      socialLinks: user.socialLinks || {},
+      skills: user.skills || {},
       images: Array.isArray(user.images) ? user.images : [],
+      projects: Array.isArray(user.projects) ? user.projects : [],
       experience: Array.isArray(user.experience) ? user.experience : [],
       education: Array.isArray(user.education) ? user.education : [],
+      testimonials: Array.isArray(user.testimonials) ? user.testimonials : [],
+      howIWork: Array.isArray(user.howIWork) ? user.howIWork : [],
+      articles: Array.isArray(user.articles) ? user.articles : [],
+      experiments: Array.isArray(user.experiments) ? user.experiments : [],
+      seo: user.seo || {},
       isActive: user.isActive ?? true,
       createdAt: user.createdAt || null,
       updatedAt: user.updatedAt || null,
-      // email intentionally omitted for privacy
     };
 
     return Response.json({ user: publicUser });

@@ -27,12 +27,16 @@ const FLOATING_BADGES = [
   },
 ];
 
-export function PortfolioHero({ profile }) {
+export function PortfolioHero({ profile, extras }) {
   const fullName =
     [profile?.fullName, profile?.lastName].filter(Boolean).join(" ") ||
     profile?.name ||
     "NFC Member";
   const subtitle = profile?.currentPosition || "Digital Portfolio";
+  const valueLine =
+    extras?.valueStatement ||
+    profile?.bio ||
+    `Welcome to ${fullName}'s smart NFC business card & digital portfolio.`;
 
   return (
     <section
@@ -73,24 +77,26 @@ export function PortfolioHero({ profile }) {
           </p>
         </div>
 
-        <p className="mt-8 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-          {profile?.bio
-            ? profile.bio
-            : `Welcome to ${fullName}'s smart NFC business card & digital portfolio.`}
+        <p className="mt-5 text-sm font-bold uppercase tracking-[0.25em] text-amber-400">
+          {fullName}
+        </p>
+
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+          {valueLine}
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#about"
+            href="#showcase"
             className="rounded-full bg-amber-500 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-950 transition-transform hover:scale-105 hover:bg-amber-400"
           >
-            Explore Profile
+            View work
           </a>
           <a
             href="#contact"
             className="rounded-full border border-white/25 bg-white/5 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:border-amber-400/60 hover:text-amber-300"
           >
-            Contact Info
+            Contact me
           </a>
         </div>
       </div>

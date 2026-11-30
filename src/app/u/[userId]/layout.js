@@ -1,4 +1,6 @@
 import { Anton, Caveat } from "next/font/google";
+import { API_BASE_URL } from "@/config/env";
+import { resolveMediaUrl } from "@/api/auth.api";
 
 const portfolioDisplay = Anton({
   weight: "400",
@@ -14,9 +16,52 @@ const portfolioScript = Caveat({
 
 export async function generateMetadata({ params }) {
   const { userId } = await params;
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/auth/public/users/${userId}`, {
+      next: { revalidate: 60 },
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const user = data.user || {};
+      const fullName =
+        [user.fullName || user.name, user.lastName].filter(Boolean).join(" ") ||
+        "Portfolio";
+      const role = user.currentPosition || "Digital Portfolio";
+      const title = user.seo?.metaTitle || `${fullName} — ${role} | NFC Portfolio`;
+      const description =
+        user.seo?.metaDescription ||
+        user.valueStatement ||
+        user.bio ||
+        `Explore ${fullName}'s ${role} portfolio, projects, and contact details.`;
+      const ogImage = resolveMediaUrl(
+        user.seo?.socialShareImage || user.profileImage || ""
+      );
+
+      return {
+        title,
+        description,
+        openGraph: {
+          title: user.seo?.metaTitle || `${fullName} — ${role}`,
+          description,
+          type: "profile",
+          ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+        },
+        twitter: {
+          card: ogImage ? "summary_large_image" : "summary",
+          title: user.seo?.metaTitle || `${fullName} — ${role}`,
+          description,
+          ...(ogImage ? { images: [ogImage] } : {}),
+        },
+      };
+    }
+  } catch {
+    // Fallback metadata below
+  }
+
   return {
     title: "Portfolio | NFC Business Card",
-    description: `View the professional portfolio — NFC Smart Business Card #${userId}`,
+    description: "View this professional portfolio & NFC Smart Business Card.",
   };
 }
 

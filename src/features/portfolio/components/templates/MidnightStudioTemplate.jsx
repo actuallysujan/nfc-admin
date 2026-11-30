@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { Check, Mail, MapPin, Phone, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
+import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
+import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
+import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 
 function formatYearRange(startDate, endDate, isCurrent) {
   const start = startDate ? new Date(startDate).getFullYear() : "";
@@ -63,7 +66,7 @@ function SectionPills({ active }) {
   );
 }
 
-export function MidnightStudioTemplate({ profile, navbar }) {
+export function MidnightStudioTemplate({ profile, extras, navbar }) {
   const [selectedImage, setSelectedImage] = useState(null);
   const [copiedField, setCopiedField] = useState(null);
 
@@ -158,25 +161,25 @@ export function MidnightStudioTemplate({ profile, navbar }) {
                   {roleTitle}
                 </p>
 
-                {/* Game-Menu Navigation */}
-                <div className="mt-6 flex flex-row flex-wrap items-center justify-center gap-5 text-xs font-semibold tracking-[0.22em] text-sky-200/75 sm:mt-8 md:flex-col md:items-start md:gap-2 md:tracking-[0.25em]">
-                  <a
-                    href="#about"
-                    className="transition-colors hover:text-[#bae6fd]"
-                  >
-                    START
-                  </a>
+                {extras?.valueStatement && (
+                  <p className="mt-3 max-w-md text-xs leading-relaxed text-sky-100/80 sm:text-sm">
+                    {extras.valueStatement}
+                  </p>
+                )}
+
+                {/* Primary Hero CTAs */}
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start">
                   <a
                     href="#showcase"
-                    className="transition-colors hover:text-[#bae6fd]"
+                    className="rounded-full bg-[#bae6fd] px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#041222] transition-transform hover:scale-105"
                   >
-                    PROJECTS
+                    View work
                   </a>
                   <a
                     href="#contact"
-                    className="transition-colors hover:text-[#bae6fd]"
+                    className="rounded-full border border-sky-300/30 bg-sky-950/50 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-sky-100 transition-colors hover:bg-sky-900/60"
                   >
-                    CONTACT
+                    Contact me
                   </a>
                 </div>
               </div>
@@ -235,6 +238,26 @@ export function MidnightStudioTemplate({ profile, navbar }) {
                   {profile?.bio ||
                     `HI, I'M ${fullName.toUpperCase()}. WELCOME TO MY PORTFOLIO SHOWCASING MY CREATIVE WORK, SKILLS, AND PROFESSIONAL JOURNEY.`}
                 </p>
+                {extras?.whatImGoodAt && (
+                  <p className="mt-2 text-xs font-medium text-sky-300">
+                    What I&apos;m good at:{" "}
+                    <span className="text-sky-100">{extras.whatImGoodAt}</span>
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {profile?.permanentAddress && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/20 bg-sky-950/50 px-3 py-1 text-[11px] text-sky-100">
+                      <MapPin className="h-3 w-3 text-sky-300" />
+                      {profile.permanentAddress}
+                    </span>
+                  )}
+                  {extras?.availability && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] text-emerald-300">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      {extras.availability}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Software Skills */}
@@ -481,6 +504,18 @@ export function MidnightStudioTemplate({ profile, navbar }) {
           </div>
         </footer>
       </main>
+
+      {/* FEATURED PROJECTS, GROUPED SKILLS, HOW I WORK, RESUME & TESTIMONIALS */}
+      <PortfolioProjectsSection
+        projects={extras?.projects}
+        variant="midnight"
+      />
+      <PortfolioWorkflowAndExtras extras={extras} variant="midnight" />
+      <PortfolioContactSection
+        profile={profile}
+        extras={extras}
+        variant="midnight"
+      />
 
       {/* Lightbox Modal */}
       {selectedImage && (

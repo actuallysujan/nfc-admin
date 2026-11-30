@@ -3,14 +3,19 @@
 import { Loader2, AlertCircle } from "lucide-react";
 import { usePublicProfile } from "@/features/portfolio/hooks/usePublicProfile";
 import { usePortfolioTheme } from "@/features/portfolio/hooks/usePortfolioTheme";
+import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtras";
 import { PublicPortfolioNavbar } from "@/features/portfolio/components/PublicPortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
 import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
+import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
+import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
+import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 import { MidnightStudioTemplate } from "@/features/portfolio/components/templates/MidnightStudioTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
+import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
 import "@/features/portfolio/styles/portfolio.css";
 
 /**
@@ -23,6 +28,8 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
     profile,
     searchTemplate: templateParam,
   });
+  const { extras: localExtras } = usePortfolioExtras(profile?.userId || userId);
+  const extras = mergeProfileWithExtras(profile, localExtras);
 
   if (isLoading) {
     return (
@@ -78,17 +85,33 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
   );
 
   if (activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO) {
-    return <MidnightStudioTemplate profile={profile} navbar={navbar} />;
+    return (
+      <MidnightStudioTemplate
+        profile={profile}
+        extras={extras}
+        navbar={navbar}
+      />
+    );
   }
 
   return (
     <div className="portfolio-canvas">
       <div className="relative z-10">
         {navbar}
-        <PortfolioHero profile={profile} />
-        <PortfolioAbout profile={profile} />
+        <PortfolioHero profile={profile} extras={extras} />
+        <PortfolioAbout profile={profile} extras={extras} />
         <PortfolioSkillsAndCareer profile={profile} />
+        <PortfolioProjectsSection
+          projects={extras?.projects}
+          variant="editorial"
+        />
         <PortfolioGallery profile={profile} />
+        <PortfolioWorkflowAndExtras extras={extras} variant="editorial" />
+        <PortfolioContactSection
+          profile={profile}
+          extras={extras}
+          variant="editorial"
+        />
         <PortfolioFooter profile={profile} />
       </div>
     </div>

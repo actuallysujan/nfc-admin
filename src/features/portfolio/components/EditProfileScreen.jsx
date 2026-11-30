@@ -24,6 +24,8 @@ import { editProfileSchema } from "@/features/portfolio/schemas/profile.schema";
 import { ProfilePictureManager } from "@/features/portfolio/components/ProfilePictureManager";
 import { GalleryManager } from "@/features/portfolio/components/GalleryManager";
 import { TemplateSelectorCard } from "@/features/portfolio/components/TemplateSelectorCard";
+import { ExtrasManager } from "@/features/portfolio/components/ExtrasManager";
+import { MessagesInboxCard } from "@/features/portfolio/components/MessagesInboxCard";
 import {
   TEMPLATE_IDS,
   resolveActiveTemplate,
@@ -58,6 +60,10 @@ export function EditProfileScreen() {
     isUpdatingCaption,
     deleteGalleryImage,
     isDeletingImage,
+    uploadResume,
+    isUploadingResume,
+    deleteResume,
+    isDeletingResume,
   } = useUpdateProfile();
 
   const formValues = useMemo(
@@ -607,6 +613,21 @@ export function EditProfileScreen() {
             isUpdatingCaption={isUpdatingCaption}
             isDeletingImage={isDeletingImage}
           />
+
+          {/* Extended Portfolio Sections (Skills, Projects, Links, Resume, Testimonials) */}
+          <ExtrasManager
+            profile={profile}
+            onSaveToBackend={saveProfile}
+            isSaving={isSavingProfile}
+            onUploadResume={uploadResume}
+            onDeleteResume={deleteResume}
+            isUploadingResume={isUploadingResume}
+            isDeletingResume={isDeletingResume}
+            isMidnight={isMidnight}
+          />
+
+          {/* Contact Messages Inbox */}
+          <MessagesInboxCard isMidnight={isMidnight} />
         </div>
       </div>
     </div>

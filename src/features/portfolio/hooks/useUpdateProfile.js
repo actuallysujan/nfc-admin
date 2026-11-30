@@ -81,6 +81,35 @@ export function useUpdateProfile() {
     },
   });
 
+  const uploadResumeMutation = useMutation({
+    mutationFn: profileApi.uploadResume,
+    onSuccess: (res) => {
+      syncUser(res.user);
+      toast.success(res.message || "Resume PDF uploaded");
+    },
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to upload resume PDF"));
+    },
+  });
+
+  const deleteResumeMutation = useMutation({
+    mutationFn: profileApi.deleteResume,
+    onSuccess: (res) => {
+      syncUser(res.user);
+      toast.success(res.message || "Resume removed");
+    },
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to remove resume"));
+    },
+  });
+
+  const uploadProjectImagesMutation = useMutation({
+    mutationFn: profileApi.uploadProjectImages,
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to upload project image"));
+    },
+  });
+
   return {
     saveProfile: updateProfileMutation.mutateAsync,
     isSavingProfile: updateProfileMutation.isPending,
@@ -99,5 +128,14 @@ export function useUpdateProfile() {
 
     deleteGalleryImage: deleteImageMutation.mutateAsync,
     isDeletingImage: deleteImageMutation.isPending,
+
+    uploadResume: uploadResumeMutation.mutateAsync,
+    isUploadingResume: uploadResumeMutation.isPending,
+
+    deleteResume: deleteResumeMutation.mutateAsync,
+    isDeletingResume: deleteResumeMutation.isPending,
+
+    uploadProjectImages: uploadProjectImagesMutation.mutateAsync,
+    isUploadingProjectImages: uploadProjectImagesMutation.isPending,
   };
 }

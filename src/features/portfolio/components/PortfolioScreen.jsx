@@ -4,20 +4,27 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePortfolioProfile } from "@/features/portfolio/hooks/usePortfolioProfile";
 import { usePortfolioTheme } from "@/features/portfolio/hooks/usePortfolioTheme";
+import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtras";
 import { PortfolioNavbar } from "@/features/portfolio/components/PortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
 import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
+import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
+import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
+import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 import { MidnightStudioTemplate } from "@/features/portfolio/components/templates/MidnightStudioTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
+import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
 import "@/features/portfolio/styles/portfolio.css";
 
 export function PortfolioScreen() {
   const { profile, isLoading, isFetching, error, refetch } =
     usePortfolioProfile();
   const { activeTemplate } = usePortfolioTheme({ profile });
+  const { extras: localExtras } = usePortfolioExtras(profile?.userId);
+  const extras = mergeProfileWithExtras(profile, localExtras);
 
   if (isLoading) {
     return (
@@ -62,17 +69,33 @@ export function PortfolioScreen() {
   );
 
   if (activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO) {
-    return <MidnightStudioTemplate profile={profile} navbar={navbar} />;
+    return (
+      <MidnightStudioTemplate
+        profile={profile}
+        extras={extras}
+        navbar={navbar}
+      />
+    );
   }
 
   return (
     <div className="portfolio-canvas">
       <div className="relative z-10">
         {navbar}
-        <PortfolioHero profile={profile} />
-        <PortfolioAbout profile={profile} />
+        <PortfolioHero profile={profile} extras={extras} />
+        <PortfolioAbout profile={profile} extras={extras} />
         <PortfolioSkillsAndCareer profile={profile} />
+        <PortfolioProjectsSection
+          projects={extras?.projects}
+          variant="editorial"
+        />
         <PortfolioGallery profile={profile} />
+        <PortfolioWorkflowAndExtras extras={extras} variant="editorial" />
+        <PortfolioContactSection
+          profile={profile}
+          extras={extras}
+          variant="editorial"
+        />
         <PortfolioFooter profile={profile} />
       </div>
     </div>

@@ -1,18 +1,14 @@
 /**
- * Public profile API — calls the Next.js BFF route handler.
- * No auth token is sent from the client; the BFF uses the server-side service token.
+ * Public profile API — fetches public user data via BFF and submits contact form directly.
  */
 import { normalizeAuthUser } from "@/api/auth.api";
+import { API_BASE_URL } from "@/config/env";
+import { API_ENDPOINTS } from "@/api/endpoints";
 
 export const publicApi = {
-  /**
-   * Fetch a publicly viewable user profile by userId.
-   * @param {string} userId
-   * @returns {Promise<import("@/api/auth.api").NormalizedUser>}
-   */
   getPublicProfile: async (userId) => {
     const res = await fetch(`/api/public/profile/${userId}`, {
-      cache: "no-store", // react-query handles its own caching
+      cache: "no-store",
     });
 
     if (!res.ok) {
@@ -22,5 +18,26 @@ export const publicApi = {
 
     const data = await res.json();
     return normalizeAuthUser(data.user);
+  },
+
+  submitContactMessage: async (userId, { name, email, message }) => {
+    const res = await fetch(
+      `${API_BASE_URL}${API_ENDPOINTS.PUBLIC.USER_CONTACT(userId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+        }),
+      }
+    );
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || "Failed to send message");
+    }
+    return data;
   },
 };
