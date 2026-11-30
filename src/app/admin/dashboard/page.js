@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/store/auth.context";
 import {
   Users,
   UserCheck,
@@ -106,16 +107,17 @@ const recentUsers = [
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { user, logout } = useAuth();
   const [search, setSearch] = useState("");
 
-  const filteredUsers = recentUsers.filter((user) =>
-    `${user.name} ${user.email} ${user.role}`
+  const filteredUsers = recentUsers.filter((item) =>
+    `${item.name} ${item.email} ${item.role}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    logout();
     router.replace("/login");
   };
 
@@ -130,7 +132,7 @@ export default function DashboardPage() {
               Dashboard Overview
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Welcome back! Here's an overview of your NFC platform.
+              Welcome back, {user?.name || "Super Admin"}! Here&apos;s an overview of your NFC platform.
             </p>
           </div>
 

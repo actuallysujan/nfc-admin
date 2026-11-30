@@ -1,79 +1,33 @@
-"use client";
+import { CreditCard } from "lucide-react";
+import { LoginForm } from "@/features/auth/components/LoginForm";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useLogin } from "@/features/hooks/useLogin";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-import { toast } from "sonner";
+export const metadata = {
+  title: "Sign In | NFC Business Card",
+  description: "Sign in to the NFC Smart Business Card platform",
+};
 
 export default function LoginPage() {
-  const router = useRouter();
-
-  const { login, isLoading } = useLogin();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const handleLogin = async (e) => {
-    e.preventDefault();
-
-    const success = await login(email, password);
-
-    if (success) {
-      toast.success("Login successful");
-    router.push("/admin/dashboard");
-    } else {
-      toast.error("Login failed. Check your credentials.");
-    }
-  };
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Admin Login</CardTitle>
-        </CardHeader>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-slate-50 via-slate-100 to-blue-50/70 px-4 py-12">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,0.08),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(15,23,42,0.06),transparent_45%)]" />
 
-        <CardContent>
-          <form
-            onSubmit={handleLogin}
-            className="space-y-4"
-          >
-            <Input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center gap-6">
+        <div className="flex items-center gap-2.5 text-slate-800">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
+            <CreditCard className="h-5 w-5" />
+          </div>
+          <div className="leading-tight">
+            <p className="text-sm font-bold tracking-tight text-slate-900">
+              NFC Business Card
+            </p>
+            <p className="text-xs text-slate-500">
+              Smart Business Card Platform
+            </p>
+          </div>
+        </div>
 
-            <Input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading}
-            >
-              {isLoading ? "Signing in..." : "Sign in"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+        <LoginForm />
+      </div>
+    </main>
   );
 }
