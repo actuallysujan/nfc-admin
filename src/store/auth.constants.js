@@ -13,7 +13,8 @@ export const ROLE_HOME_ROUTES = {
 };
 
 export function getHomeRouteForRole(role) {
-  return ROLE_HOME_ROUTES[role] || "/login";
+  const normalized = (role || "").trim().toUpperCase();
+  return ROLE_HOME_ROUTES[normalized] || "/login";
 }
 
 export const AUTH_STATUS = {

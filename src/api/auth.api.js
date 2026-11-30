@@ -1,11 +1,12 @@
 import apiClient from "@/api/client";
 import { API_ENDPOINTS } from "@/api/endpoints";
+import { API_BASE_URL } from "@/config/env";
 
 export function resolveMediaUrl(url = "") {
   if (!url) return "";
   if (/^(https?:|blob:|data:)/i.test(url)) return url;
 
-  const baseApiUrl = process.env.NEXT_PUBLIC_API_URL || "";
+  const baseApiUrl = API_BASE_URL;
   const origin = baseApiUrl.replace(/\/api\/v\d+\/?$/i, "");
   if (!origin) return url;
 
@@ -32,7 +33,7 @@ export function normalizeAuthUser(rawUser) {
     fullName,
     lastName: rawUser.lastName || "",
     email: rawUser.email || "",
-    role: rawUser.role || "",
+    role: (rawUser.role || "").trim().toUpperCase(),
     bio: rawUser.bio || "",
     mobileNumber: rawUser.mobileNumber || "",
     permanentAddress: rawUser.permanentAddress || "",

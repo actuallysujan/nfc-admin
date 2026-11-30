@@ -1,12 +1,13 @@
 import axios from "axios";
 import { clearAuthStorage, getStoredToken } from "@/store/auth.storage";
 import { API_ENDPOINTS } from "@/api/endpoints";
+import { API_BASE_URL } from "@/config/env";
 
 export const AUTH_UNAUTHORIZED_EVENT = "auth:unauthorized";
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
-  timeout: 15000,
+  baseURL: API_BASE_URL,
+  timeout: 60000, // 60 seconds (accommodates Render free tier cold-start wake-up)
   headers: {
     "Content-Type": "application/json",
   },
@@ -15,9 +16,11 @@ const apiClient = axios.create({
 export function extractApiErrorMessage(error, fallback = "Something went wrong. Please try again.") {
   if (!error) return fallback;
   if (error.response?.data?.message) return error.response.data.message;
-  if (error.code === "ECONNABORTED") return "Request timed out. Please try again.";
+  if (error.code === "ECONNABORTED") {
+    return "The server took too long to respond. The backend may be waking up, please try again in a moment.";
+  }
   if (error.message === "Network Error") {
-    return "Unable to reach the server. Please check your connection.";
+    return "Unable to reach the server. Please check your connection or backend URL.";
   }
   return error.message || fallback;
 }

@@ -10,9 +10,13 @@ export function RoleGuard({ allowedRoles = [], children }) {
   const router = useRouter();
   const { isChecking, isAuthenticated, role } = useAuth();
 
+  const normalizedRole = (role || "").trim().toUpperCase();
+  const normalizedAllowedRoles = allowedRoles.map((r) => r.trim().toUpperCase());
+
   const isAuthorized =
     isAuthenticated &&
-    (allowedRoles.length === 0 || allowedRoles.includes(role));
+    (normalizedAllowedRoles.length === 0 ||
+      normalizedAllowedRoles.includes(normalizedRole));
 
   useEffect(() => {
     if (isChecking) return;
@@ -22,10 +26,19 @@ export function RoleGuard({ allowedRoles = [], children }) {
       return;
     }
 
-    if (allowedRoles.length > 0 && !allowedRoles.includes(role)) {
-      router.replace(getHomeRouteForRole(role));
+    if (
+      normalizedAllowedRoles.length > 0 &&
+      !normalizedAllowedRoles.includes(normalizedRole)
+    ) {
+      router.replace(getHomeRouteForRole(normalizedRole));
     }
-  }, [isChecking, isAuthenticated, role, allowedRoles, router]);
+  }, [
+    isChecking,
+    isAuthenticated,
+    normalizedRole,
+    normalizedAllowedRoles,
+    router,
+  ]);
 
   if (isChecking) {
     return (

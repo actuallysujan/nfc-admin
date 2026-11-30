@@ -1,7 +1,9 @@
+import { API_BASE_URL } from "@/config/env";
+
 /**
  * BFF Route Handler — Public profile by userId.
- * Calls the protected backend endpoint using a server-side service token.
- * Never exposes API_SERVICE_TOKEN to the client.
+ * Calls the backend's public endpoint GET /auth/public/users/:userId (no token required).
+ * If that fails and API_SERVICE_TOKEN is configured, falls back to GET /auth/users/:userId.
  *
  * GET /api/public/profile/:userId
  */
@@ -12,24 +14,26 @@ export async function GET(_request, { params }) {
     return Response.json({ message: "userId is required" }, { status: 400 });
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
+  const baseUrl = API_BASE_URL;
   const serviceToken = process.env.API_SERVICE_TOKEN;
 
-  if (!serviceToken) {
-    return Response.json(
-      { message: "Public profiles are not configured on this server." },
-      { status: 503 }
-    );
-  }
-
   try {
-    const res = await fetch(`${baseUrl}/auth/users/${userId}`, {
-      headers: {
-        Authorization: `Bearer ${serviceToken}`,
-        "Content-Type": "application/json",
-      },
-      next: { revalidate: 60 }, // ISR-style cache for 60 s
+    // 1. First attempt: call the backend's dedicated public endpoint (no auth needed)
+    let res = await fetch(`${baseUrl}/auth/public/users/${userId}`, {
+      headers: { "Content-Type": "application/json" },
+      next: { revalidate: 60 },
     });
+
+    // 2. Fallback: if public route is unavailable or 404, try protected endpoint with serviceToken if provided
+    if (!res.ok && serviceToken) {
+      res = await fetch(`${baseUrl}/auth/users/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${serviceToken}`,
+          "Content-Type": "application/json",
+        },
+        next: { revalidate: 60 },
+      });
+    }
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
