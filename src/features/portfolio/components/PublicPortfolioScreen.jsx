@@ -12,7 +12,7 @@ import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGalle
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
 import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
 import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
-import { CinemaCrimsonTemplate } from "@/features/portfolio/components/templates/CinemaCrimsonTemplate";
+import { TerracottaEditorialTemplate } from "@/features/portfolio/components/templates/TerracottaEditorialTemplate";
 import { SwissEditorialTemplate } from "@/features/portfolio/components/templates/SwissEditorialTemplate";
 import { DeveloperViewTemplate } from "@/features/portfolio/components/templates/DeveloperViewTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
@@ -107,9 +107,9 @@ export function PublicPortfolioScreen({
 
   const { peopleProfile, peopleExtras } = buildPeopleViewData(profile, extras);
 
-  if (activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON) {
+  if (activeTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL) {
     return (
-      <CinemaCrimsonTemplate
+      <TerracottaEditorialTemplate
         profile={peopleProfile}
         extras={peopleExtras}
         navbar={navbar}

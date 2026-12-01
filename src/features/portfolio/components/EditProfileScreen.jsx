@@ -169,9 +169,6 @@ export function EditProfileScreen() {
     router.replace("/login");
   };
 
-  const isCrimson = activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
-  const isSwiss = activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
-
   if (isLoading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white">
@@ -273,10 +270,20 @@ export function EditProfileScreen() {
 
           {/* Main Profile Details Form */}
           <form onSubmit={onSubmit} className="space-y-8">
+            {/* Basic Info & Contact (1. Hero & 2. About Me Bio) */}
             <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Basic Information &amp; Contact
-              </h2>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">
+                  {editSection === "developer"
+                    ? "1. Hero, Contact & About Me Bio"
+                    : "Basic Information & Contact"}
+                </h2>
+                {editSection === "developer" && (
+                  <p className="text-xs text-slate-500">
+                    Displayed in your top Hero card, About Me bio/location, and Connect &amp; Hire section.
+                  </p>
+                )}
+              </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
@@ -380,249 +387,263 @@ export function EditProfileScreen() {
               )}
             </div>
 
-            {/* Experience & Education Sections (Developer View only) */}
+            {/* Developer Sections in exact Developer Profile order */}
             {editSection === "developer" && (
-              <>
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-sky-500" />
-                  <h2 className="text-lg font-semibold text-slate-900">Experience</h2>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    appendExperience({
-                      company: "",
-                      position: "",
-                      location: "",
-                      type: "",
-                      startDate: "",
-                      endDate: "",
-                      isCurrent: false,
-                      description: "",
-                      tags: "",
-                    })
-                  }
-                  className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
-                >
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  Add Experience
-                </Button>
-              </div>
-
-              {experienceFields.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No experience entries added yet.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {experienceFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
-                          Role #{index + 1}
-                        </span>
-                        <Button
-                          type="button"
-                          size="icon-xs"
-                          variant="ghost"
-                          onClick={() => removeExperience(index)}
-                          className="text-red-500 hover:bg-red-50 hover:text-red-600"
-                          aria-label="Remove experience"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+              <ExtrasManager
+                editMode="developer"
+                profile={profile}
+                onSaveToBackend={saveProfile}
+                isSaving={isSavingProfile}
+                onUploadResume={uploadResume}
+                onDeleteResume={deleteResume}
+                isUploadingResume={isUploadingResume}
+                isDeletingResume={isDeletingResume}
+                careerSlot={
+                  <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <Briefcase className="h-5 w-5 text-sky-500" />
+                        <h2 className="text-lg font-semibold text-slate-900">
+                          3. Career Timeline (Experience)
+                        </h2>
                       </div>
-
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <Input
-                            placeholder="Company *"
-                            className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                            {...register(`experience.${index}.company`)}
-                          />
-                          {errors.experience?.[index]?.company && (
-                            <p className="mt-1 text-xs text-red-500">
-                              {errors.experience[index].company.message}
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Input
-                            placeholder="Position *"
-                            className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                            {...register(`experience.${index}.position`)}
-                          />
-                          {errors.experience?.[index]?.position && (
-                            <p className="mt-1 text-xs text-red-500">
-                              {errors.experience[index].position.message}
-                            </p>
-                          )}
-                        </div>
-                        <Input
-                          placeholder="Location (e.g. Bengaluru, India)"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                          {...register(`experience.${index}.location`)}
-                        />
-                        <Input
-                          placeholder="Type (e.g. Full-time, Remote)"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                          {...register(`experience.${index}.type`)}
-                        />
-                        <Input
-                          type="date"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                          {...register(`experience.${index}.startDate`)}
-                        />
-                        <Input
-                          type="date"
-                          disabled={watch(`experience.${index}.isCurrent`)}
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900 disabled:opacity-40"
-                          {...register(`experience.${index}.endDate`)}
-                        />
-                        <Input
-                          placeholder="Tags (comma-separated, e.g. React, Next.js, Node.js)"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900 sm:col-span-2"
-                          {...register(`experience.${index}.tags`)}
-                        />
-                      </div>
-
-                      <label className="flex items-center gap-2 text-xs text-slate-700">
-                        <input
-                          type="checkbox"
-                          className="h-3.5 w-3.5 accent-sky-500"
-                          {...register(`experience.${index}.isCurrent`)}
-                        />
-                        Currently working here
-                      </label>
-
-                      <textarea
-                        rows={2}
-                        placeholder="Short description of responsibilities..."
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none"
-                        {...register(`experience.${index}.description`)}
-                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          appendExperience({
+                            company: "",
+                            position: "",
+                            location: "",
+                            type: "",
+                            startDate: "",
+                            endDate: "",
+                            isCurrent: false,
+                            description: "",
+                            tags: "",
+                          })
+                        }
+                        className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                      >
+                        <Plus className="mr-1.5 h-3.5 w-3.5" />
+                        Add Experience
+                      </Button>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
 
-            {/* Education Section (Developer View only) */}
-            <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-5 w-5 text-sky-500" />
-                  <h2 className="text-lg font-semibold text-slate-900">Education</h2>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    appendEducation({
-                      institution: "",
-                      degree: "",
-                      fieldOfStudy: "",
-                      startDate: "",
-                      endDate: "",
-                      description: "",
-                    })
-                  }
-                  className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
-                >
-                  <Plus className="mr-1.5 h-3.5 w-3.5" />
-                  Add Education
-                </Button>
-              </div>
+                    {experienceFields.length === 0 ? (
+                      <p className="text-sm text-slate-500">
+                        No experience entries added yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {experienceFields.map((field, index) => (
+                          <div
+                            key={field.id}
+                            className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                                Role #{index + 1}
+                              </span>
+                              <Button
+                                type="button"
+                                size="icon-xs"
+                                variant="ghost"
+                                onClick={() => removeExperience(index)}
+                                className="text-red-500 hover:bg-red-50 hover:text-red-600"
+                                aria-label="Remove experience"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
 
-              {educationFields.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No education entries added yet.
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {educationFields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
-                          Education #{index + 1}
-                        </span>
-                        <Button
-                          type="button"
-                          size="icon-xs"
-                          variant="ghost"
-                          onClick={() => removeEducation(index)}
-                          className="text-red-500 hover:bg-red-50 hover:text-red-600"
-                          aria-label="Remove education"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <Input
+                                  placeholder="Company *"
+                                  className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                  {...register(`experience.${index}.company`)}
+                                />
+                                {errors.experience?.[index]?.company && (
+                                  <p className="mt-1 text-xs text-red-500">
+                                    {errors.experience[index].company.message}
+                                  </p>
+                                )}
+                              </div>
+                              <div>
+                                <Input
+                                  placeholder="Position *"
+                                  className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                  {...register(`experience.${index}.position`)}
+                                />
+                                {errors.experience?.[index]?.position && (
+                                  <p className="mt-1 text-xs text-red-500">
+                                    {errors.experience[index].position.message}
+                                  </p>
+                                )}
+                              </div>
+                              <Input
+                                placeholder="Location (e.g. Bengaluru, India)"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                {...register(`experience.${index}.location`)}
+                              />
+                              <Input
+                                placeholder="Type (e.g. Full-time, Remote)"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                {...register(`experience.${index}.type`)}
+                              />
+                              <Input
+                                type="date"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                {...register(`experience.${index}.startDate`)}
+                              />
+                              <Input
+                                type="date"
+                                disabled={watch(`experience.${index}.isCurrent`)}
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900 disabled:opacity-40"
+                                {...register(`experience.${index}.endDate`)}
+                              />
+                              <Input
+                                placeholder="Tags (comma-separated, e.g. React, Next.js, Node.js)"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900 sm:col-span-2"
+                                {...register(`experience.${index}.tags`)}
+                              />
+                            </div>
+
+                            <label className="flex items-center gap-2 text-xs text-slate-700">
+                              <input
+                                type="checkbox"
+                                className="h-3.5 w-3.5 accent-sky-500"
+                                {...register(`experience.${index}.isCurrent`)}
+                              />
+                              Currently working here
+                            </label>
+
+                            <textarea
+                              rows={2}
+                              placeholder="Short description of responsibilities..."
+                              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none"
+                              {...register(`experience.${index}.description`)}
+                            />
+                          </div>
+                        ))}
                       </div>
-
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <Input
-                            placeholder="Institution *"
-                            className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                            {...register(`education.${index}.institution`)}
-                          />
-                          {errors.education?.[index]?.institution && (
-                            <p className="mt-1 text-xs text-red-500">
-                              {errors.education[index].institution.message}
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Input
-                            placeholder="Degree *"
-                            className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                            {...register(`education.${index}.degree`)}
-                          />
-                          {errors.education?.[index]?.degree && (
-                            <p className="mt-1 text-xs text-red-500">
-                              {errors.education[index].degree.message}
-                            </p>
-                          )}
-                        </div>
-                        <Input
-                          placeholder="Field of study"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900 sm:col-span-2"
-                          {...register(`education.${index}.fieldOfStudy`)}
-                        />
-                        <Input
-                          type="date"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                          {...register(`education.${index}.startDate`)}
-                        />
-                        <Input
-                          type="date"
-                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
-                          {...register(`education.${index}.endDate`)}
-                        />
+                    )}
+                  </div>
+                }
+                educationSlot={
+                  <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="h-5 w-5 text-sky-500" />
+                        <h2 className="text-lg font-semibold text-slate-900">
+                          8. Education &amp; Certifications
+                        </h2>
                       </div>
-
-                      <textarea
-                        rows={2}
-                        placeholder="Notes or achievements..."
-                        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none"
-                        {...register(`education.${index}.description`)}
-                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          appendEducation({
+                            institution: "",
+                            degree: "",
+                            fieldOfStudy: "",
+                            startDate: "",
+                            endDate: "",
+                            description: "",
+                          })
+                        }
+                        className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                      >
+                        <Plus className="mr-1.5 h-3.5 w-3.5" />
+                        Add Education
+                      </Button>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-              </>
+
+                    {educationFields.length === 0 ? (
+                      <p className="text-sm text-slate-500">
+                        No education entries added yet.
+                      </p>
+                    ) : (
+                      <div className="space-y-4">
+                        {educationFields.map((field, index) => (
+                          <div
+                            key={field.id}
+                            className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
+                                Education #{index + 1}
+                              </span>
+                              <Button
+                                type="button"
+                                size="icon-xs"
+                                variant="ghost"
+                                onClick={() => removeEducation(index)}
+                                className="text-red-500 hover:bg-red-50 hover:text-red-600"
+                                aria-label="Remove education"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <Input
+                                  placeholder="Institution *"
+                                  className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                  {...register(`education.${index}.institution`)}
+                                />
+                                {errors.education?.[index]?.institution && (
+                                  <p className="mt-1 text-xs text-red-500">
+                                    {errors.education[index].institution.message}
+                                  </p>
+                                )}
+                              </div>
+                              <div>
+                                <Input
+                                  placeholder="Degree *"
+                                  className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                  {...register(`education.${index}.degree`)}
+                                />
+                                {errors.education?.[index]?.degree && (
+                                  <p className="mt-1 text-xs text-red-500">
+                                    {errors.education[index].degree.message}
+                                  </p>
+                                )}
+                              </div>
+                              <Input
+                                placeholder="Field of study"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900 sm:col-span-2"
+                                {...register(`education.${index}.fieldOfStudy`)}
+                              />
+                              <Input
+                                type="date"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                {...register(`education.${index}.startDate`)}
+                              />
+                              <Input
+                                type="date"
+                                className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                                {...register(`education.${index}.endDate`)}
+                              />
+                            </div>
+
+                            <textarea
+                              rows={2}
+                              placeholder="Notes or achievements..."
+                              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:outline-none"
+                              {...register(`education.${index}.description`)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                }
+              />
             )}
 
             <div className="flex justify-end">
@@ -649,30 +670,31 @@ export function EditProfileScreen() {
 
           {/* Portfolio Gallery Manager (People View only) */}
           {editSection === "people" && (
-            <GalleryManager
-              images={profile?.images || []}
-              onUploadImages={uploadGalleryImages}
-              onUploadVideo={uploadGalleryVideo}
-              onUpdateCaption={updateImageCaption}
-              onDeleteImage={deleteGalleryImage}
-              isUploading={isUploadingImages}
-              isUploadingVideo={isUploadingVideo}
-              isUpdatingCaption={isUpdatingCaption}
-              isDeletingImage={isDeletingImage}
-            />
-          )}
+            <>
+              <GalleryManager
+                images={profile?.images || []}
+                onUploadImages={uploadGalleryImages}
+                onUploadVideo={uploadGalleryVideo}
+                onUpdateCaption={updateImageCaption}
+                onDeleteImage={deleteGalleryImage}
+                isUploading={isUploadingImages}
+                isUploadingVideo={isUploadingVideo}
+                isUpdatingCaption={isUpdatingCaption}
+                isDeletingImage={isDeletingImage}
+              />
 
-          {/* Extended Portfolio Sections */}
-          <ExtrasManager
-            editMode={editSection}
-            profile={profile}
-            onSaveToBackend={saveProfile}
-            isSaving={isSavingProfile}
-            onUploadResume={uploadResume}
-            onDeleteResume={deleteResume}
-            isUploadingResume={isUploadingResume}
-            isDeletingResume={isDeletingResume}
-          />
+              <ExtrasManager
+                editMode="people"
+                profile={profile}
+                onSaveToBackend={saveProfile}
+                isSaving={isSavingProfile}
+                onUploadResume={uploadResume}
+                onDeleteResume={deleteResume}
+                isUploadingResume={isUploadingResume}
+                isDeletingResume={isDeletingResume}
+              />
+            </>
+          )}
 
           {/* Contact Messages Inbox */}
           <MessagesInboxCard isMidnight={false} />

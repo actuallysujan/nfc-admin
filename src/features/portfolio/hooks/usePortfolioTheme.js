@@ -44,7 +44,7 @@ export function usePortfolioTheme({ profile, searchTemplate = "" } = {}) {
 
   return {
     activeTemplate,
-    isCrimson: activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON,
+    isTerracotta: activeTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL,
     isSwiss: activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL,
     changeTemplate,
   };

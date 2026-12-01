@@ -9,22 +9,22 @@ import {
 } from "@/features/portfolio/templates/template.constants";
 
 function TemplateMiniPreview({ template }) {
-  if (template.id === TEMPLATE_IDS.CINEMA_CRIMSON) {
+  if (template.id === TEMPLATE_IDS.TERRACOTTA_EDITORIAL) {
     return (
-      <div className="mb-3 overflow-hidden rounded-xl border border-red-900/40 bg-[#121212] p-2">
-        <div className="mb-1.5 rounded bg-gradient-to-br from-[#8d1414] to-[#560b0b] p-2">
+      <div className="mb-3 overflow-hidden rounded-xl border border-[#D8C7B8] bg-[#C86D3B] p-2.5">
+        <div className="mb-1.5 rounded-md bg-[#FAF4EC] p-2">
           <div className="flex items-center justify-between gap-2">
             <div className="space-y-1">
-              <div className="h-2.5 w-16 rounded-xs bg-[#f3ede4]" />
-              <div className="h-1.5 w-10 rounded-xs bg-black/70" />
+              <div className="h-2.5 w-16 rounded-xs bg-[#CE5A28]" />
+              <div className="h-1.5 w-10 rounded-xs bg-[#1F1B18]/75" />
             </div>
-            <div className="h-7 w-8 rounded border-2 border-zinc-900 bg-black/60" />
+            <div className="h-7 w-8 border border-dashed border-[#D2BFA9] bg-[#F1E6D8]" />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-1">
-          <div className="h-4 bg-[#f3ede4]" />
-          <div className="h-4 bg-[#f3ede4]" />
-          <div className="h-4 bg-[#f3ede4]" />
+          <div className="h-4 rounded-xs bg-[#FAF4EC]" />
+          <div className="h-4 rounded-xs bg-[#FAF4EC]" />
+          <div className="h-4 rounded-xs bg-[#FAF4EC]" />
         </div>
       </div>
     );
@@ -70,9 +70,6 @@ function TemplateMiniPreview({ template }) {
 }
 
 export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
-  const isCrimsonActive = activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
-  const isSwissActive = activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
-
   const handleSelect = (template) => {
     if (template.id === activeTemplate) return;
     setStoredTemplate(userId, template.id);

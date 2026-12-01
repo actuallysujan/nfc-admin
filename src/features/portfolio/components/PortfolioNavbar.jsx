@@ -88,7 +88,8 @@ export function PortfolioNavbar({
   const isDeveloper = activeView === "developer";
   const resolvedTemplate =
     activeTemplate || resolveActiveTemplate({ profile: user });
-  const isCrimson = !isDeveloper && resolvedTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isTerracotta =
+    !isDeveloper && resolvedTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL;
   const isSwiss = !isDeveloper && resolvedTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   const handleLogout = () => {
@@ -123,8 +124,8 @@ export function PortfolioNavbar({
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
         isDeveloper
           ? "border-sky-200 bg-white/95"
-          : isCrimson
-            ? "border-red-900/50 bg-[#1a0707]/95"
+          : isTerracotta
+            ? "border-[#D8C7B8] bg-[#FAF4EC]/95"
             : isSwiss
               ? "border-[#d93025]/40 bg-[#141414]/95"
               : "border-white/10 bg-[#09090b]/90"
@@ -136,8 +137,8 @@ export function PortfolioNavbar({
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm ${
               isDeveloper
                 ? "bg-sky-500 text-white"
-                : isCrimson
-                  ? "bg-[#861313] text-[#f3ede4]"
+                : isTerracotta
+                  ? "bg-[#CE5A28] text-[#FAF4EC]"
                   : isSwiss
                     ? "bg-[#d93025] text-white"
                     : "bg-amber-500 text-zinc-950"
@@ -149,8 +150,8 @@ export function PortfolioNavbar({
             className={`truncate text-sm font-semibold tracking-wide ${
               isDeveloper
                 ? "text-slate-900"
-                : isCrimson
-                  ? "portfolio-gothic text-[#f3ede4]"
+                : isTerracotta
+                  ? "font-bold text-[#CE5A28]"
                   : isSwiss
                     ? "text-[#f5efe4]"
                     : "text-amber-400"
@@ -168,8 +169,8 @@ export function PortfolioNavbar({
               className={`text-xs font-medium uppercase tracking-widest transition-colors ${
                 isDeveloper
                   ? "text-slate-600 hover:text-sky-600"
-                  : isCrimson
-                    ? "text-zinc-300 hover:text-red-300"
+                  : isTerracotta
+                    ? "text-[#3E3732] hover:text-[#CE5A28]"
                     : isSwiss
                       ? "text-zinc-300 hover:text-[#d93025]"
                       : "text-zinc-300 hover:text-amber-400"
@@ -252,8 +253,8 @@ export function PortfolioNavbar({
             className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
               isDeveloper
                 ? "bg-sky-500 text-white hover:bg-sky-600"
-                : isCrimson
-                  ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
+                : isTerracotta
+                  ? "bg-[#CE5A28] text-[#FAF4EC] hover:bg-[#B44A1D]"
                   : isSwiss
                     ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
                     : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
@@ -326,9 +327,9 @@ export function PortfolioNavbar({
         <div
           className={`border-t px-4 py-4 sm:hidden ${
             isDeveloper
-              ? "border-sky-400/20 bg-[#07131F]"
-              : isCrimson
-                ? "border-red-900/50 bg-[#1a0707]"
+              ? "border-sky-200 bg-white"
+              : isTerracotta
+                ? "border-[#D8C7B8] bg-[#FAF4EC]"
                 : isSwiss
                   ? "border-[#d93025]/40 bg-[#141414]"
                   : "border-white/10 bg-[#09090b]"
@@ -341,6 +342,7 @@ export function PortfolioNavbar({
                 onViewChange?.(v);
                 setMobileMenuOpen(false);
               }}
+              isDeveloper={isDeveloper}
             />
           </div>
 
@@ -374,9 +376,9 @@ export function PortfolioNavbar({
               onClick={() => setMobileMenuOpen(false)}
               className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold ${
                 isDeveloper
-                  ? "bg-sky-400 text-[#07131F]"
-                  : isCrimson
-                    ? "bg-[#f3ede4] text-[#141414]"
+                  ? "bg-sky-500 text-white"
+                  : isTerracotta
+                    ? "bg-[#CE5A28] text-[#FAF4EC]"
                     : isSwiss
                       ? "bg-[#d93025] text-white"
                       : "bg-amber-500 text-zinc-950"

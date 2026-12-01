@@ -31,6 +31,8 @@ export function ExtrasManager({
   onDeleteResume,
   isUploadingResume,
   isDeletingResume,
+  careerSlot = null,
+  educationSlot = null,
 }) {
   const isPeople = editMode === "people";
   const isDeveloper = !isPeople;
@@ -436,11 +438,14 @@ export function ExtrasManager({
         )}
       </div>
 
-      {/* Grouped Skills (Developer View) */}
+      {/* 3. Career Timeline (from EditProfileScreen) */}
+      {isDeveloper && careerSlot}
+
+      {/* 4. Skills & Tech Stack (Developer View) */}
       {isDeveloper && (
       <div className="space-y-3 border-t border-slate-200 pt-5">
         <h3 className="text-sm font-semibold text-slate-900">
-          Grouped Skills (comma-separated)
+          4. Skills &amp; Tech Stack (comma-separated)
         </h3>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
@@ -474,102 +479,60 @@ export function ExtrasManager({
       </div>
       )}
 
-      {/* Social & Booking Links */}
-      <div className="space-y-3 border-t border-slate-200 pt-5">
-        <h3 className="text-sm font-semibold text-slate-900">
-          {isPeople ? "Personal Social Accounts" : "Developer & Contact Links"}
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {isDeveloper && (
-            <>
-              <Input
-                placeholder="LinkedIn URL"
-                value={current.socialLinks?.linkedin || ""}
-                onChange={(e) => setSocial("linkedin", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="GitHub URL"
-                value={current.socialLinks?.github || ""}
-                onChange={(e) => setSocial("github", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Naukri Profile URL"
-                value={current.socialLinks?.naukri || ""}
-                onChange={(e) => setSocial("naukri", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Behance URL"
-                value={current.socialLinks?.behance || ""}
-                onChange={(e) => setSocial("behance", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Dribbble URL"
-                value={current.socialLinks?.dribbble || ""}
-                onChange={(e) => setSocial("dribbble", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Calendly URL"
-                value={current.socialLinks?.calendly || ""}
-                onChange={(e) => setSocial("calendly", e.target.value)}
-                className={inputCls}
-              />
-            </>
-          )}
-          <Input
-            placeholder="Website URL"
-            value={current.socialLinks?.website || ""}
-            onChange={(e) => setSocial("website", e.target.value)}
-            className={inputCls}
-          />
-          <Input
-            placeholder="WhatsApp link (https://wa.me/...)"
-            value={current.socialLinks?.whatsapp || ""}
-            onChange={(e) => setSocial("whatsapp", e.target.value)}
-            className={inputCls}
-          />
-          {isPeople && (
-            <>
-              <Input
-                placeholder="Instagram URL"
-                value={current.socialLinks?.instagram || ""}
-                onChange={(e) => setSocial("instagram", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Facebook URL"
-                value={current.socialLinks?.facebook || ""}
-                onChange={(e) => setSocial("facebook", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="Twitter / X URL"
-                value={current.socialLinks?.twitter || ""}
-                onChange={(e) => setSocial("twitter", e.target.value)}
-                className={inputCls}
-              />
-              <Input
-                placeholder="YouTube URL"
-                value={current.socialLinks?.youtube || ""}
-                onChange={(e) => setSocial("youtube", e.target.value)}
-                className={inputCls}
-              />
-            </>
-          )}
+      {/* Personal Social Accounts (People View only) */}
+      {isPeople && (
+        <div className="space-y-3 border-t border-slate-200 pt-5">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Personal Social Accounts
+          </h3>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Input
+              placeholder="Website URL"
+              value={current.socialLinks?.website || ""}
+              onChange={(e) => setSocial("website", e.target.value)}
+              className={inputCls}
+            />
+            <Input
+              placeholder="WhatsApp link (https://wa.me/...)"
+              value={current.socialLinks?.whatsapp || ""}
+              onChange={(e) => setSocial("whatsapp", e.target.value)}
+              className={inputCls}
+            />
+            <Input
+              placeholder="Instagram URL"
+              value={current.socialLinks?.instagram || ""}
+              onChange={(e) => setSocial("instagram", e.target.value)}
+              className={inputCls}
+            />
+            <Input
+              placeholder="Facebook URL"
+              value={current.socialLinks?.facebook || ""}
+              onChange={(e) => setSocial("facebook", e.target.value)}
+              className={inputCls}
+            />
+            <Input
+              placeholder="Twitter / X URL"
+              value={current.socialLinks?.twitter || ""}
+              onChange={(e) => setSocial("twitter", e.target.value)}
+              className={inputCls}
+            />
+            <Input
+              placeholder="YouTube URL"
+              value={current.socialLinks?.youtube || ""}
+              onChange={(e) => setSocial("youtube", e.target.value)}
+              className={inputCls}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Featured Case Study Projects (Developer View) */}
+      {/* 5. Featured Case Study Projects (Developer View) */}
       {isDeveloper && (
       <>
       <div className="space-y-3 border-t border-slate-200 pt-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">
-            Featured Projects / Case Studies ({current.projects?.length || 0})
+            5. Projects I Built ({current.projects?.length || 0})
           </h3>
           <Button
             type="button"
@@ -1088,11 +1051,14 @@ export function ExtrasManager({
         ))}
       </div>
 
-      {/* Testimonials */}
+      {/* 8. Education & Certifications (from EditProfileScreen) */}
+      {educationSlot}
+
+      {/* 9. Recommendations (Testimonials) */}
       <div className="space-y-3 border-t border-slate-200 pt-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">
-            Testimonials ({current.testimonials?.length || 0})
+            9. Recommendations ({current.testimonials?.length || 0})
           </h3>
           <Button
             type="button"
@@ -1177,6 +1143,63 @@ export function ExtrasManager({
             />
           </div>
         ))}
+      </div>
+
+      {/* 10. Connect & Hire (Developer & Contact Links) */}
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <h3 className="text-sm font-semibold text-slate-900">
+          10. Connect &amp; Hire Links
+        </h3>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Input
+            placeholder="LinkedIn URL"
+            value={current.socialLinks?.linkedin || ""}
+            onChange={(e) => setSocial("linkedin", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="GitHub URL"
+            value={current.socialLinks?.github || ""}
+            onChange={(e) => setSocial("github", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="Naukri Profile URL"
+            value={current.socialLinks?.naukri || ""}
+            onChange={(e) => setSocial("naukri", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="Behance URL"
+            value={current.socialLinks?.behance || ""}
+            onChange={(e) => setSocial("behance", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="Dribbble URL"
+            value={current.socialLinks?.dribbble || ""}
+            onChange={(e) => setSocial("dribbble", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="Website URL"
+            value={current.socialLinks?.website || ""}
+            onChange={(e) => setSocial("website", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="WhatsApp link (https://wa.me/...)"
+            value={current.socialLinks?.whatsapp || ""}
+            onChange={(e) => setSocial("whatsapp", e.target.value)}
+            className={inputCls}
+          />
+          <Input
+            placeholder="Calendly URL"
+            value={current.socialLinks?.calendly || ""}
+            onChange={(e) => setSocial("calendly", e.target.value)}
+            className={inputCls}
+          />
+        </div>
       </div>
       </>
       )}

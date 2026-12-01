@@ -5,7 +5,7 @@
 
 export const TEMPLATE_IDS = {
   EDITORIAL_DARK: "editorial-dark",
-  CINEMA_CRIMSON: "cinema-crimson",
+  TERRACOTTA_EDITORIAL: "terracotta-editorial",
   SWISS_EDITORIAL: "swiss-editorial",
 };
 
@@ -26,15 +26,15 @@ export const PORTFOLIO_TEMPLATES = [
     },
   },
   {
-    id: TEMPLATE_IDS.CINEMA_CRIMSON,
-    name: "Cinema Crimson",
+    id: TEMPLATE_IDS.TERRACOTTA_EDITORIAL,
+    name: "Terracotta Deck",
     description:
-      "Vintage crimson & charcoal aesthetic with Cinzel serif display typography, filmstrip gallery, and torn parchment cards.",
+      "Warm terracotta canvas with cream editorial slide cards, burnt-sienna display headings, and vertical sidebar rails.",
     badge: "New",
     preview: {
-      bg: "#121212",
-      card: "#861313",
-      accent: "#f3ede4",
+      bg: "#C86D3B",
+      card: "#FAF4EC",
+      accent: "#CE5A28",
     },
   },
   {

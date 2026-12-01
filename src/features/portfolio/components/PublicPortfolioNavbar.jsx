@@ -26,7 +26,8 @@ export function PublicPortfolioNavbar({
 }) {
   const [copied, setCopied] = useState(false);
   const isDeveloper = activeView === "developer";
-  const isCrimson = !isDeveloper && activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isTerracotta =
+    !isDeveloper && activeTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL;
   const isSwiss = !isDeveloper && activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   const handleCopyLink = async () => {
@@ -44,8 +45,8 @@ export function PublicPortfolioNavbar({
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
         isDeveloper
           ? "border-sky-200 bg-white/95"
-          : isCrimson
-            ? "border-red-900/50 bg-[#1a0707]/95"
+          : isTerracotta
+            ? "border-[#D8C7B8] bg-[#FAF4EC]/95"
             : isSwiss
               ? "border-[#d93025]/40 bg-[#141414]/95"
               : "border-white/10 bg-[#09090b]/90"
@@ -57,8 +58,8 @@ export function PublicPortfolioNavbar({
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm ${
               isDeveloper
                 ? "bg-sky-500 text-white"
-                : isCrimson
-                  ? "bg-[#861313] text-[#f3ede4]"
+                : isTerracotta
+                  ? "bg-[#CE5A28] text-[#FAF4EC]"
                   : isSwiss
                     ? "bg-[#d93025] text-white"
                     : "bg-amber-500 text-zinc-950"
@@ -70,8 +71,8 @@ export function PublicPortfolioNavbar({
             className={`truncate text-sm font-semibold tracking-wide ${
               isDeveloper
                 ? "text-slate-900"
-                : isCrimson
-                  ? "portfolio-gothic text-[#f3ede4]"
+                : isTerracotta
+                  ? "font-bold text-[#CE5A28]"
                   : isSwiss
                     ? "text-[#f5efe4]"
                     : "text-amber-400"
@@ -89,8 +90,8 @@ export function PublicPortfolioNavbar({
               className={`text-xs font-medium uppercase tracking-widest transition-colors ${
                 isDeveloper
                   ? "text-slate-600 hover:text-sky-600"
-                  : isCrimson
-                    ? "text-zinc-300 hover:text-red-300"
+                  : isTerracotta
+                    ? "text-[#3E3732] hover:text-[#CE5A28]"
                     : isSwiss
                       ? "text-zinc-300 hover:text-[#d93025]"
                       : "text-zinc-300 hover:text-amber-400"
@@ -147,8 +148,8 @@ export function PublicPortfolioNavbar({
                 ? "bg-green-500 text-white hover:bg-green-400"
                 : isDeveloper
                   ? "bg-sky-500 text-white hover:bg-sky-600"
-                  : isCrimson
-                    ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
+                  : isTerracotta
+                    ? "bg-[#CE5A28] text-[#FAF4EC] hover:bg-[#B44A1D]"
                     : isSwiss
                       ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
                       : "bg-amber-500 text-zinc-950 hover:bg-amber-400"

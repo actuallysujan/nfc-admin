@@ -1,6 +1,16 @@
 @import url("https://fonts.cdnfonts.com/css/google-sans");
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import url("https://fonts.cdnfonts.com/css/norwester");
+
+.terracotta-root {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.terracotta-hero-name {
+  font-family: "Barlow Condensed", Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
 
 .dev-profile-root {
   font-family: "Google Sans", "Product Sans", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
