@@ -20,6 +20,32 @@ export function useUpdateProfile() {
     },
   });
 
+  const updatePeopleProfileMutation = useMutation({
+    mutationFn: profileApi.updateOwnPeopleProfile,
+    onSuccess: (res) => {
+      syncUser(res.user);
+      toast.success(res.message || "People profile updated");
+    },
+    onError: (err) => {
+      toast.error(
+        extractApiErrorMessage(err, "Failed to update People profile")
+      );
+    },
+  });
+
+  const updateDeveloperProfileMutation = useMutation({
+    mutationFn: profileApi.updateOwnDeveloperProfile,
+    onSuccess: (res) => {
+      syncUser(res.user);
+      toast.success(res.message || "Developer profile updated");
+    },
+    onError: (err) => {
+      toast.error(
+        extractApiErrorMessage(err, "Failed to update Developer profile")
+      );
+    },
+  });
+
   const uploadPictureMutation = useMutation({
     mutationFn: profileApi.uploadProfilePicture,
     onSuccess: (res) => {
@@ -110,9 +136,26 @@ export function useUpdateProfile() {
     },
   });
 
+  const uploadVideoMutation = useMutation({
+    mutationFn: profileApi.uploadGalleryVideo,
+    onSuccess: (res) => {
+      syncGalleryImages(res.images);
+      toast.success(res.message || "Video uploaded");
+    },
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to upload video"));
+    },
+  });
+
   return {
     saveProfile: updateProfileMutation.mutateAsync,
     isSavingProfile: updateProfileMutation.isPending,
+
+    savePeopleProfile: updatePeopleProfileMutation.mutateAsync,
+    isSavingPeopleProfile: updatePeopleProfileMutation.isPending,
+
+    saveDeveloperProfile: updateDeveloperProfileMutation.mutateAsync,
+    isSavingDeveloperProfile: updateDeveloperProfileMutation.isPending,
 
     uploadProfilePicture: uploadPictureMutation.mutateAsync,
     isUploadingPicture: uploadPictureMutation.isPending,
@@ -137,5 +180,8 @@ export function useUpdateProfile() {
 
     uploadProjectImages: uploadProjectImagesMutation.mutateAsync,
     isUploadingProjectImages: uploadProjectImagesMutation.isPending,
+
+    uploadGalleryVideo: uploadVideoMutation.mutateAsync,
+    isUploadingVideo: uploadVideoMutation.isPending,
   };
 }

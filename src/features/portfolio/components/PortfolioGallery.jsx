@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Image as ImageIcon, Maximize2, X } from "lucide-react";
+import { Image as ImageIcon, Maximize2, PlayCircle, X } from "lucide-react";
 import { AmberSquiggle } from "@/features/portfolio/components/PortfolioDecorations";
 
 const SHOWCASE_CATEGORIES = [
@@ -50,11 +50,27 @@ export function PortfolioGallery({ profile }) {
               onClick={() => setSelectedImage(item)}
               className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 text-left shadow-xl transition-all hover:-translate-y-1 hover:border-amber-400/50"
             >
-              <img
-                src={item.url}
-                alt={item.caption || `Portfolio item ${idx + 1}`}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              {item.mediaType === "video" ? (
+                <>
+                  <video
+                    src={item.url}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-amber-300">
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    Video
+                  </span>
+                </>
+              ) : (
+                <img
+                  src={item.url}
+                  alt={item.caption || `Portfolio item ${idx + 1}`}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
 
@@ -113,11 +129,21 @@ export function PortfolioGallery({ profile }) {
               <X className="h-4 w-4" />
             </button>
 
-            <img
-              src={selectedImage.url}
-              alt={selectedImage.caption || "Portfolio preview"}
-              className="max-h-[75vh] w-full object-contain bg-black"
-            />
+            {selectedImage.mediaType === "video" ? (
+              <video
+                src={selectedImage.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[75vh] w-full object-contain bg-black"
+              />
+            ) : (
+              <img
+                src={selectedImage.url}
+                alt={selectedImage.caption || "Portfolio preview"}
+                className="max-h-[75vh] w-full object-contain bg-black"
+              />
+            )}
 
             {selectedImage.caption && (
               <div className="border-t border-white/10 px-5 py-4">

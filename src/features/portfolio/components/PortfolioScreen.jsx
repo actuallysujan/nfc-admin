@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePortfolioProfile } from "@/features/portfolio/hooks/usePortfolioProfile";
@@ -8,22 +9,23 @@ import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtra
 import { PortfolioNavbar } from "@/features/portfolio/components/PortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
-import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
-import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
 import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
 import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 import { CinemaCrimsonTemplate } from "@/features/portfolio/components/templates/CinemaCrimsonTemplate";
 import { SwissEditorialTemplate } from "@/features/portfolio/components/templates/SwissEditorialTemplate";
+import { DeveloperViewTemplate } from "@/features/portfolio/components/templates/DeveloperViewTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
+import { buildPeopleViewData } from "@/features/portfolio/templates/portfolioViews.helper";
 import "@/features/portfolio/styles/portfolio.css";
 
 export function PortfolioScreen() {
   const { profile, isLoading, isFetching, error, refetch } =
     usePortfolioProfile();
   const { activeTemplate } = usePortfolioTheme({ profile });
+  const [activeView, setActiveView] = useState("people");
   const { extras: localExtras } = usePortfolioExtras(profile?.userId);
   const extras = mergeProfileWithExtras(profile, localExtras);
 
@@ -66,14 +68,28 @@ export function PortfolioScreen() {
       onRefresh={() => refetch()}
       isRefreshing={isFetching}
       activeTemplate={activeTemplate}
+      activeView={activeView}
+      onViewChange={setActiveView}
     />
   );
+
+  if (activeView === "developer") {
+    return (
+      <DeveloperViewTemplate
+        profile={profile}
+        extras={extras}
+        navbar={navbar}
+      />
+    );
+  }
+
+  const { peopleProfile, peopleExtras } = buildPeopleViewData(profile, extras);
 
   if (activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON) {
     return (
       <CinemaCrimsonTemplate
-        profile={profile}
-        extras={extras}
+        profile={peopleProfile}
+        extras={peopleExtras}
         navbar={navbar}
       />
     );
@@ -82,8 +98,8 @@ export function PortfolioScreen() {
   if (activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL) {
     return (
       <SwissEditorialTemplate
-        profile={profile}
-        extras={extras}
+        profile={peopleProfile}
+        extras={peopleExtras}
         navbar={navbar}
       />
     );
@@ -93,21 +109,16 @@ export function PortfolioScreen() {
     <div className="portfolio-canvas">
       <div className="relative z-10">
         {navbar}
-        <PortfolioHero profile={profile} extras={extras} />
-        <PortfolioAbout profile={profile} extras={extras} />
-        <PortfolioSkillsAndCareer profile={profile} />
-        <PortfolioProjectsSection
-          projects={extras?.projects}
-          variant="editorial"
-        />
-        <PortfolioGallery profile={profile} />
-        <PortfolioWorkflowAndExtras extras={extras} variant="editorial" />
+        <PortfolioHero profile={peopleProfile} extras={peopleExtras} />
+        <PortfolioAbout profile={peopleProfile} extras={peopleExtras} />
+        <PortfolioGallery profile={peopleProfile} />
+        <PortfolioWorkflowAndExtras extras={peopleExtras} variant="editorial" />
         <PortfolioContactSection
-          profile={profile}
-          extras={extras}
+          profile={peopleProfile}
+          extras={peopleExtras}
           variant="editorial"
         />
-        <PortfolioFooter profile={profile} />
+        <PortfolioFooter profile={peopleProfile} />
       </div>
     </div>
   );

@@ -20,12 +20,17 @@ export function PortfolioContactSection({
 
   const social = extras?.socialLinks || {};
   const socialEntries = [
+    { key: "facebook", label: "Facebook", url: social.facebook },
+    { key: "instagram", label: "Instagram", url: social.instagram },
+    { key: "whatsapp", label: "WhatsApp", url: social.whatsapp },
+    { key: "twitter", label: "Twitter / X", url: social.twitter },
+    { key: "youtube", label: "YouTube", url: social.youtube },
     { key: "linkedin", label: "LinkedIn", url: social.linkedin },
     { key: "github", label: "GitHub", url: social.github },
+    { key: "naukri", label: "Naukri", url: social.naukri },
     { key: "behance", label: "Behance", url: social.behance },
     { key: "dribbble", label: "Dribbble", url: social.dribbble },
     { key: "website", label: "Website", url: social.website, icon: Globe },
-    { key: "whatsapp", label: "WhatsApp", url: social.whatsapp },
     { key: "calendly", label: "Book a Call", url: social.calendly, icon: Calendar },
   ].filter((item) => Boolean(item.url));
 

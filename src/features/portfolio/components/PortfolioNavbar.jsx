@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Check,
+  Code2,
   CreditCard,
   LogOut,
   Menu,
   Pencil,
   RefreshCw,
   Share2,
+  UserRound,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,11 +32,52 @@ const NAV_LINKS = [
   { href: "#contact", label: "Contact" },
 ];
 
+function ViewToggle({ activeView, onViewChange, isDeveloper }) {
+  return (
+    <div
+      className={`inline-flex items-center rounded-lg border p-0.5 ${
+        isDeveloper
+          ? "border-sky-200 bg-sky-50"
+          : "border-white/15 bg-black/30"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => onViewChange?.("people")}
+        className={`inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
+          activeView === "people"
+            ? "bg-white text-zinc-950 shadow-xs"
+            : isDeveloper
+              ? "text-slate-600 hover:text-sky-700"
+              : "text-zinc-300 hover:text-white"
+        }`}
+      >
+        <UserRound className="h-3 w-3" />
+        People
+      </button>
+      <button
+        type="button"
+        onClick={() => onViewChange?.("developer")}
+        className={`inline-flex h-6 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold transition-colors ${
+          activeView === "developer"
+            ? "bg-sky-500 text-white shadow-xs"
+            : "text-zinc-300 hover:text-white"
+        }`}
+      >
+        <Code2 className="h-3 w-3" />
+        Developer
+      </button>
+    </div>
+  );
+}
+
 export function PortfolioNavbar({
   fullName,
   onRefresh,
   isRefreshing,
   activeTemplate,
+  activeView = "people",
+  onViewChange,
 }) {
   const router = useRouter();
   const { logout, user, role } = useAuth();
@@ -42,10 +85,11 @@ export function PortfolioNavbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isAdmin = role === ROLES.SUPER_ADMIN || role === ROLES.ADMIN;
+  const isDeveloper = activeView === "developer";
   const resolvedTemplate =
     activeTemplate || resolveActiveTemplate({ profile: user });
-  const isCrimson = resolvedTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
-  const isSwiss = resolvedTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
+  const isCrimson = !isDeveloper && resolvedTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isSwiss = !isDeveloper && resolvedTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   const handleLogout = () => {
     setMobileMenuOpen(false);
@@ -54,10 +98,16 @@ export function PortfolioNavbar({
   };
 
   const handleShare = async () => {
-    const templateQuery =
-      resolvedTemplate !== DEFAULT_TEMPLATE_ID ? `?t=${resolvedTemplate}` : "";
+    const params = new URLSearchParams();
+    if (resolvedTemplate !== DEFAULT_TEMPLATE_ID) {
+      params.set("t", resolvedTemplate);
+    }
+    if (activeView === "developer") {
+      params.set("v", "developer");
+    }
+    const qs = params.toString();
     const shareUrl = user?.userId
-      ? `${window.location.origin}/u/${user.userId}${templateQuery}`
+      ? `${window.location.origin}/u/${user.userId}${qs ? `?${qs}` : ""}`
       : window.location.href;
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -71,50 +121,58 @@ export function PortfolioNavbar({
   return (
     <header
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-        isCrimson
-          ? "border-red-900/50 bg-[#1a0707]/95"
-          : isSwiss
-            ? "border-[#d93025]/40 bg-[#141414]/95"
-            : "border-white/10 bg-[#09090b]/90"
+        isDeveloper
+          ? "border-sky-200 bg-white/95"
+          : isCrimson
+            ? "border-red-900/50 bg-[#1a0707]/95"
+            : isSwiss
+              ? "border-[#d93025]/40 bg-[#141414]/95"
+              : "border-white/10 bg-[#09090b]/90"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="#top" className="flex min-w-0 items-center gap-2.5">
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm ${
-              isCrimson
-                ? "bg-[#861313] text-[#f3ede4]"
-                : isSwiss
-                  ? "bg-[#d93025] text-white"
-                  : "bg-amber-500 text-zinc-950"
+              isDeveloper
+                ? "bg-sky-500 text-white"
+                : isCrimson
+                  ? "bg-[#861313] text-[#f3ede4]"
+                  : isSwiss
+                    ? "bg-[#d93025] text-white"
+                    : "bg-amber-500 text-zinc-950"
             }`}
           >
             <CreditCard className="h-4 w-4" />
           </span>
           <span
             className={`truncate text-sm font-semibold tracking-wide ${
-              isCrimson
-                ? "portfolio-gothic text-[#f3ede4]"
-                : isSwiss
-                  ? "text-[#f5efe4]"
-                  : "text-amber-400"
+              isDeveloper
+                ? "text-slate-900"
+                : isCrimson
+                  ? "portfolio-gothic text-[#f3ede4]"
+                  : isSwiss
+                    ? "text-[#f5efe4]"
+                    : "text-amber-400"
             }`}
           >
             {fullName || "Portfolio"}
           </span>
         </a>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-6 xl:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className={`text-xs font-medium uppercase tracking-widest text-zinc-300 transition-colors ${
-                isCrimson
-                  ? "hover:text-red-300"
-                  : isSwiss
-                    ? "hover:text-[#d93025]"
-                    : "hover:text-amber-400"
+              className={`text-xs font-medium uppercase tracking-widest transition-colors ${
+                isDeveloper
+                  ? "text-slate-600 hover:text-sky-600"
+                  : isCrimson
+                    ? "text-zinc-300 hover:text-red-300"
+                    : isSwiss
+                      ? "text-zinc-300 hover:text-[#d93025]"
+                      : "text-zinc-300 hover:text-amber-400"
               }`}
             >
               {link.label}
@@ -127,7 +185,11 @@ export function PortfolioNavbar({
           {isAdmin && (
             <Link
               href="/admin/dashboard"
-              className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-100 transition-colors hover:bg-white/15 hover:text-white"
+              className={`inline-flex h-7 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                isDeveloper
+                  ? "border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                  : "border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
+              }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Dashboard
@@ -142,7 +204,11 @@ export function PortfolioNavbar({
             disabled={isRefreshing}
             title="Refresh profile"
             aria-label="Refresh profile"
-            className="text-zinc-300 hover:bg-white/10 hover:text-white"
+            className={
+              isDeveloper
+                ? "text-sky-600 hover:bg-sky-50 hover:text-sky-700"
+                : "text-zinc-300 hover:bg-white/10 hover:text-white"
+            }
           >
             <RefreshCw
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
@@ -157,7 +223,9 @@ export function PortfolioNavbar({
             className={`transition-all ${
               copied
                 ? "bg-green-500 text-white hover:bg-green-400"
-                : "border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
+                : isDeveloper
+                  ? "border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
+                  : "border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
             }`}
           >
             {copied ? (
@@ -173,14 +241,22 @@ export function PortfolioNavbar({
             )}
           </Button>
 
+          <ViewToggle
+            activeView={activeView}
+            onViewChange={onViewChange}
+            isDeveloper={isDeveloper}
+          />
+
           <Link
             href="/profile/edit"
             className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
-              isCrimson
-                ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
-                : isSwiss
-                  ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
-                  : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
+              isDeveloper
+                ? "bg-sky-500 text-white hover:bg-sky-600"
+                : isCrimson
+                  ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
+                  : isSwiss
+                    ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
+                    : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
             }`}
           >
             <Pencil className="h-3.5 w-3.5" />
@@ -192,7 +268,11 @@ export function PortfolioNavbar({
             variant="outline"
             size="sm"
             onClick={handleLogout}
-            className="border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
+            className={
+              isDeveloper
+                ? "border-sky-200 bg-white text-sky-700 hover:bg-sky-50"
+                : "border-white/15 bg-white/5 text-zinc-100 hover:bg-white/15 hover:text-white"
+            }
           >
             <LogOut className="mr-1.5 h-3.5 w-3.5" />
             Logout
@@ -245,13 +325,25 @@ export function PortfolioNavbar({
       {mobileMenuOpen && (
         <div
           className={`border-t px-4 py-4 sm:hidden ${
-            isCrimson
-              ? "border-red-900/50 bg-[#1a0707]"
-              : isSwiss
-                ? "border-[#d93025]/40 bg-[#141414]"
-                : "border-white/10 bg-[#09090b]"
+            isDeveloper
+              ? "border-sky-400/20 bg-[#07131F]"
+              : isCrimson
+                ? "border-red-900/50 bg-[#1a0707]"
+                : isSwiss
+                  ? "border-[#d93025]/40 bg-[#141414]"
+                  : "border-white/10 bg-[#09090b]"
           }`}
         >
+          <div className="mb-3 flex justify-center">
+            <ViewToggle
+              activeView={activeView}
+              onViewChange={(v) => {
+                onViewChange?.(v);
+                setMobileMenuOpen(false);
+              }}
+            />
+          </div>
+
           <nav className="mb-4 grid grid-cols-2 gap-2">
             {NAV_LINKS.map((link) => (
               <a
@@ -281,11 +373,13 @@ export function PortfolioNavbar({
               href="/profile/edit"
               onClick={() => setMobileMenuOpen(false)}
               className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3 text-xs font-semibold ${
-                isCrimson
-                  ? "bg-[#f3ede4] text-[#141414]"
-                  : isSwiss
-                    ? "bg-[#d93025] text-white"
-                    : "bg-amber-500 text-zinc-950"
+                isDeveloper
+                  ? "bg-sky-400 text-[#07131F]"
+                  : isCrimson
+                    ? "bg-[#f3ede4] text-[#141414]"
+                    : isSwiss
+                      ? "bg-[#d93025] text-white"
+                      : "bg-amber-500 text-zinc-950"
               }`}
             >
               <Pencil className="h-3.5 w-3.5" />

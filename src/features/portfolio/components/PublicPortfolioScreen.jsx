@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Loader2, AlertCircle } from "lucide-react";
 import { usePublicProfile } from "@/features/portfolio/hooks/usePublicProfile";
 import { usePortfolioTheme } from "@/features/portfolio/hooks/usePortfolioTheme";
@@ -7,23 +8,30 @@ import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtra
 import { PublicPortfolioNavbar } from "@/features/portfolio/components/PublicPortfolioNavbar";
 import { PortfolioHero } from "@/features/portfolio/components/PortfolioHero";
 import { PortfolioAbout } from "@/features/portfolio/components/PortfolioAbout";
-import { PortfolioSkillsAndCareer } from "@/features/portfolio/components/PortfolioSkillsAndCareer";
 import { PortfolioGallery } from "@/features/portfolio/components/PortfolioGallery";
 import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter";
-import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
 import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
 import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 import { CinemaCrimsonTemplate } from "@/features/portfolio/components/templates/CinemaCrimsonTemplate";
 import { SwissEditorialTemplate } from "@/features/portfolio/components/templates/SwissEditorialTemplate";
+import { DeveloperViewTemplate } from "@/features/portfolio/components/templates/DeveloperViewTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
+import { buildPeopleViewData } from "@/features/portfolio/templates/portfolioViews.helper";
 import "@/features/portfolio/styles/portfolio.css";
 
 /**
  * Public (unauthenticated) portfolio view rendered at /u/[userId].
  * No edit, no refresh, no logout — read-only.
  */
-export function PublicPortfolioScreen({ userId, templateParam = "" }) {
+export function PublicPortfolioScreen({
+  userId,
+  templateParam = "",
+  viewParam = "",
+}) {
+  const [activeView, setActiveView] = useState(
+    viewParam === "developer" ? "developer" : "people"
+  );
   const { data: profile, isLoading, error } = usePublicProfile(userId);
   const { activeTemplate } = usePortfolioTheme({
     profile,
@@ -82,14 +90,28 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
     <PublicPortfolioNavbar
       fullName={fullName}
       activeTemplate={activeTemplate}
+      activeView={activeView}
+      onViewChange={setActiveView}
     />
   );
+
+  if (activeView === "developer") {
+    return (
+      <DeveloperViewTemplate
+        profile={profile}
+        extras={extras}
+        navbar={navbar}
+      />
+    );
+  }
+
+  const { peopleProfile, peopleExtras } = buildPeopleViewData(profile, extras);
 
   if (activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON) {
     return (
       <CinemaCrimsonTemplate
-        profile={profile}
-        extras={extras}
+        profile={peopleProfile}
+        extras={peopleExtras}
         navbar={navbar}
       />
     );
@@ -98,8 +120,8 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
   if (activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL) {
     return (
       <SwissEditorialTemplate
-        profile={profile}
-        extras={extras}
+        profile={peopleProfile}
+        extras={peopleExtras}
         navbar={navbar}
       />
     );
@@ -109,21 +131,16 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
     <div className="portfolio-canvas">
       <div className="relative z-10">
         {navbar}
-        <PortfolioHero profile={profile} extras={extras} />
-        <PortfolioAbout profile={profile} extras={extras} />
-        <PortfolioSkillsAndCareer profile={profile} />
-        <PortfolioProjectsSection
-          projects={extras?.projects}
-          variant="editorial"
-        />
-        <PortfolioGallery profile={profile} />
-        <PortfolioWorkflowAndExtras extras={extras} variant="editorial" />
+        <PortfolioHero profile={peopleProfile} extras={peopleExtras} />
+        <PortfolioAbout profile={peopleProfile} extras={peopleExtras} />
+        <PortfolioGallery profile={peopleProfile} />
+        <PortfolioWorkflowAndExtras extras={peopleExtras} variant="editorial" />
         <PortfolioContactSection
-          profile={profile}
-          extras={extras}
+          profile={peopleProfile}
+          extras={peopleExtras}
           variant="editorial"
         />
-        <PortfolioFooter profile={profile} />
+        <PortfolioFooter profile={peopleProfile} />
       </div>
     </div>
   );

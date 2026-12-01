@@ -48,11 +48,21 @@ export async function GET(_request, { params }) {
       lastName: user.lastName || "",
       email: user.email || "",
       bio: user.bio || "",
+      personalBio: user.personalBio || "",
+      whatIDoInLife: user.whatIDoInLife || "",
       valueStatement: user.valueStatement || "",
       location: user.location || "",
       availability: user.availability || "",
       whatImGoodAt: user.whatImGoodAt || "",
       nowLine: user.nowLine || "",
+      currentRoleExperienceYears:
+        typeof user.currentRoleExperienceYears === "number"
+          ? user.currentRoleExperienceYears
+          : null,
+      totalExperienceYears:
+        typeof user.totalExperienceYears === "number"
+          ? user.totalExperienceYears
+          : null,
       mobileNumber: user.mobileNumber || "",
       permanentAddress: user.permanentAddress || "",
       currentPosition: user.currentPosition || "",
@@ -70,6 +80,7 @@ export async function GET(_request, { params }) {
       articles: Array.isArray(user.articles) ? user.articles : [],
       experiments: Array.isArray(user.experiments) ? user.experiments : [],
       seo: user.seo || {},
+      views: user.views || null,
       isActive: user.isActive ?? true,
       createdAt: user.createdAt || null,
       updatedAt: user.updatedAt || null,

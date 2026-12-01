@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Link as LinkIcon, Check } from "lucide-react";
+import {
+  Check,
+  Code2,
+  CreditCard,
+  Link as LinkIcon,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 
@@ -12,10 +18,16 @@ const NAV_LINKS = [
   { href: "#contact", label: "Contact" },
 ];
 
-export function PublicPortfolioNavbar({ fullName, activeTemplate }) {
+export function PublicPortfolioNavbar({
+  fullName,
+  activeTemplate,
+  activeView = "people",
+  onViewChange,
+}) {
   const [copied, setCopied] = useState(false);
-  const isCrimson = activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
-  const isSwiss = activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
+  const isDeveloper = activeView === "developer";
+  const isCrimson = !isDeveloper && activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isSwiss = !isDeveloper && activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   const handleCopyLink = async () => {
     try {
@@ -30,50 +42,58 @@ export function PublicPortfolioNavbar({ fullName, activeTemplate }) {
   return (
     <header
       className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-        isCrimson
-          ? "border-red-900/50 bg-[#1a0707]/95"
-          : isSwiss
-            ? "border-[#d93025]/40 bg-[#141414]/95"
-            : "border-white/10 bg-[#09090b]/90"
+        isDeveloper
+          ? "border-sky-200 bg-white/95"
+          : isCrimson
+            ? "border-red-900/50 bg-[#1a0707]/95"
+            : isSwiss
+              ? "border-[#d93025]/40 bg-[#141414]/95"
+              : "border-white/10 bg-[#09090b]/90"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <a href="#top" className="flex min-w-0 items-center gap-2">
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-sm ${
-              isCrimson
-                ? "bg-[#861313] text-[#f3ede4]"
-                : isSwiss
-                  ? "bg-[#d93025] text-white"
-                  : "bg-amber-500 text-zinc-950"
+              isDeveloper
+                ? "bg-sky-500 text-white"
+                : isCrimson
+                  ? "bg-[#861313] text-[#f3ede4]"
+                  : isSwiss
+                    ? "bg-[#d93025] text-white"
+                    : "bg-amber-500 text-zinc-950"
             }`}
           >
             <CreditCard className="h-4 w-4" />
           </span>
           <span
             className={`truncate text-sm font-semibold tracking-wide ${
-              isCrimson
-                ? "portfolio-gothic text-[#f3ede4]"
-                : isSwiss
-                  ? "text-[#f5efe4]"
-                  : "text-amber-400"
+              isDeveloper
+                ? "text-slate-900"
+                : isCrimson
+                  ? "portfolio-gothic text-[#f3ede4]"
+                  : isSwiss
+                    ? "text-[#f5efe4]"
+                    : "text-amber-400"
             }`}
           >
             {fullName || "Portfolio"}
           </span>
         </a>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className={`text-xs font-medium uppercase tracking-widest text-zinc-300 transition-colors ${
-                isCrimson
-                  ? "hover:text-red-300"
-                  : isSwiss
-                    ? "hover:text-[#d93025]"
-                    : "hover:text-amber-400"
+              className={`text-xs font-medium uppercase tracking-widest transition-colors ${
+                isDeveloper
+                  ? "text-slate-600 hover:text-sky-600"
+                  : isCrimson
+                    ? "text-zinc-300 hover:text-red-300"
+                    : isSwiss
+                      ? "text-zinc-300 hover:text-[#d93025]"
+                      : "text-zinc-300 hover:text-amber-400"
               }`}
             >
               {link.label}
@@ -81,32 +101,72 @@ export function PublicPortfolioNavbar({ fullName, activeTemplate }) {
           ))}
         </nav>
 
-        <Button
-          type="button"
-          size="sm"
-          onClick={handleCopyLink}
-          className={`shrink-0 transition-all ${
-            copied
-              ? "bg-green-500 text-white hover:bg-green-400"
-              : isCrimson
-                ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
-                : isSwiss
-                  ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
-                  : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
-          }`}
-        >
-          {copied ? (
-            <>
-              <Check className="mr-1.5 h-3.5 w-3.5" />
-              Copied!
-            </>
-          ) : (
-            <>
-              <LinkIcon className="mr-1.5 h-3.5 w-3.5" />
-              Copy Link
-            </>
-          )}
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          {/* People / Developer Toggle */}
+          <div
+            className={`inline-flex items-center rounded-lg border p-0.5 ${
+              isDeveloper
+                ? "border-sky-200 bg-sky-50"
+                : "border-white/15 bg-black/30"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => onViewChange?.("people")}
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition-colors ${
+                activeView === "people"
+                  ? "bg-white text-zinc-950 shadow-xs"
+                  : isDeveloper
+                    ? "text-slate-600 hover:text-sky-700"
+                    : "text-zinc-300 hover:text-white"
+              }`}
+            >
+              <UserRound className="h-3 w-3" />
+              <span className="hidden xs:inline sm:inline">People</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewChange?.("developer")}
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-semibold transition-colors ${
+                activeView === "developer"
+                  ? "bg-sky-500 text-white shadow-xs"
+                  : "text-zinc-300 hover:text-white"
+              }`}
+            >
+              <Code2 className="h-3 w-3" />
+              <span className="hidden xs:inline sm:inline">Dev</span>
+            </button>
+          </div>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleCopyLink}
+            className={`shrink-0 transition-all ${
+              copied
+                ? "bg-green-500 text-white hover:bg-green-400"
+                : isDeveloper
+                  ? "bg-sky-500 text-white hover:bg-sky-600"
+                  : isCrimson
+                    ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
+                    : isSwiss
+                      ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
+                      : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
+            }`}
+          >
+            {copied ? (
+              <>
+                <Check className="mr-1 h-3.5 w-3.5" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <LinkIcon className="mr-1 h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Copy Link</span>
+              </>
+            )}
+          </Button>
+        </div>
       </div>
     </header>
   );

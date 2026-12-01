@@ -330,6 +330,7 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
         </section>
 
         {/* 3. EXPERIENCE & EDUCATION */}
+        {(experience.length > 0 || education.length > 0) && (
         <section id="skills" className="grid gap-5 lg:grid-cols-12">
           {/* Experience Cream + Red Card */}
           <div className="flex flex-col justify-between bg-[#f5efe4] p-6 sm:p-8 lg:col-span-7">
@@ -425,6 +426,7 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
             </div>
           </div>
         </section>
+        )}
 
         {/* 4. SKILLS & TECHSTACK + WORKFLOW */}
         {(hasSkills || workProcess.length > 0) && (
@@ -592,11 +594,27 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
                   onClick={() => setSelectedImage(img)}
                   className="group relative aspect-[3/3.4] overflow-hidden border border-[#111111]/25 bg-[#e5dccb] text-left"
                 >
-                  <img
-                    src={img.url}
-                    alt={img.caption || `Work ${idx + 1}`}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
+                  {img.mediaType === "video" ? (
+                    <>
+                      <video
+                        src={img.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 bg-[#111111] px-2 py-0.5 text-[10px] font-bold uppercase text-[#f5efe4]">
+                        <PlayCircle className="h-3 w-3" />
+                        Video
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={img.caption || `Work ${idx + 1}`}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
                   {img.caption && (
                     <div className="absolute inset-x-0 bottom-0 bg-[#111111]/85 px-2.5 py-1.5 text-[11px] font-semibold text-[#f5efe4]">
                       <p className="truncate">{img.caption}</p>
@@ -840,11 +858,21 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
             >
               <X className="h-4 w-4" />
             </button>
-            <img
-              src={selectedImage.url}
-              alt={selectedImage.caption || "Portfolio preview"}
-              className="max-h-[80vh] w-auto object-contain"
-            />
+            {selectedImage.mediaType === "video" ? (
+              <video
+                src={selectedImage.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[80vh] w-auto object-contain bg-black"
+              />
+            ) : (
+              <img
+                src={selectedImage.url}
+                alt={selectedImage.caption || "Portfolio preview"}
+                className="max-h-[80vh] w-auto object-contain"
+              />
+            )}
             {selectedImage.caption && (
               <p className="pt-2 text-center text-xs font-bold uppercase text-[#111111]">
                 {selectedImage.caption}

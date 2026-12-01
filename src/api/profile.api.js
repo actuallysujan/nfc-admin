@@ -16,6 +16,28 @@ export const profileApi = {
     };
   },
 
+  updateOwnPeopleProfile: async (payload) => {
+    const { data } = await apiClient.put(
+      API_ENDPOINTS.AUTH.PROFILE_PEOPLE,
+      payload
+    );
+    return {
+      message: data.message,
+      user: normalizeAuthUser(data.user),
+    };
+  },
+
+  updateOwnDeveloperProfile: async (payload) => {
+    const { data } = await apiClient.put(
+      API_ENDPOINTS.AUTH.PROFILE_DEVELOPER,
+      payload
+    );
+    return {
+      message: data.message,
+      user: normalizeAuthUser(data.user),
+    };
+  },
+
   uploadProfilePicture: async (file) => {
     const formData = new FormData();
     formData.append("profileImage", file);
@@ -82,6 +104,25 @@ export const profileApi = {
     };
   },
 
+  uploadGalleryVideo: async ({ file, caption = "" }) => {
+    const formData = new FormData();
+    formData.append("video", file);
+    if (caption?.trim()) {
+      formData.append("caption", caption.trim());
+    }
+
+    const { data } = await apiClient.post(
+      API_ENDPOINTS.AUTH.PROFILE_VIDEO,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+
+    return {
+      message: data.message,
+      images: normalizeImages(data.images),
+    };
+  },
+
   uploadGalleryImages: async (files, captions = []) => {
     const formData = new FormData();
     files.forEach((file) => {
@@ -93,6 +134,25 @@ export const profileApi = {
 
     const { data } = await apiClient.post(
       API_ENDPOINTS.AUTH.PROFILE_IMAGES,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+
+    return {
+      message: data.message,
+      images: normalizeImages(data.images),
+    };
+  },
+
+  uploadGalleryVideo: async ({ file, caption = "" }) => {
+    const formData = new FormData();
+    formData.append("video", file);
+    if (caption?.trim()) {
+      formData.append("caption", caption.trim());
+    }
+
+    const { data } = await apiClient.post(
+      API_ENDPOINTS.AUTH.PROFILE_VIDEO,
       formData,
       { headers: { "Content-Type": "multipart/form-data" } }
     );
@@ -115,9 +175,47 @@ export const profileApi = {
     };
   },
 
+  uploadGalleryVideo: async ({ file, caption = "" }) => {
+    const formData = new FormData();
+    formData.append("video", file);
+    if (caption?.trim()) {
+      formData.append("caption", caption.trim());
+    }
+
+    const { data } = await apiClient.post(
+      API_ENDPOINTS.AUTH.PROFILE_VIDEO,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
+    );
+
+    return {
+      message: data.message,
+      images: normalizeImages(data.images),
+    };
+  },
+
   deleteGalleryImage: async (imageId) => {
     const { data } = await apiClient.delete(
       API_ENDPOINTS.AUTH.PROFILE_IMAGE_BY_ID(imageId)
+    );
+
+    return {
+      message: data.message,
+      images: normalizeImages(data.images),
+    };
+  },
+
+  uploadGalleryVideo: async ({ file, caption = "" }) => {
+    const formData = new FormData();
+    formData.append("video", file);
+    if (caption?.trim()) {
+      formData.append("caption", caption.trim());
+    }
+
+    const { data } = await apiClient.post(
+      API_ENDPOINTS.AUTH.PROFILE_VIDEO,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
 
     return {

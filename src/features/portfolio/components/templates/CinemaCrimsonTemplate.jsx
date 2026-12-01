@@ -292,6 +292,7 @@ export function CinemaCrimsonTemplate({ profile, extras, navbar }) {
         </section>
 
         {/* 3. EXPERIENCE & EDUCATION (PARCHMENT CARDS) */}
+        {(experience.length > 0 || education.length > 0) && (
         <section
           id="skills"
           className="relative overflow-hidden rounded-xl border border-red-900/40 bg-gradient-to-br from-[#7e1111] to-[#4e0909] p-6 shadow-xl sm:p-9"
@@ -382,6 +383,7 @@ export function CinemaCrimsonTemplate({ profile, extras, navbar }) {
             </div>
           </div>
         </section>
+        )}
 
         {/* 4. SKILLS & TECHSTACK (3 PARCHMENT CARDS LIKE SCOREBOARD) */}
         {hasSkills && (
@@ -529,11 +531,27 @@ export function CinemaCrimsonTemplate({ profile, extras, navbar }) {
                   onClick={() => setSelectedImage(img)}
                   className="group relative aspect-[4/3] overflow-hidden rounded border-2 border-[#f3ede4]/80 bg-black text-left"
                 >
-                  <img
-                    src={img.url}
-                    alt={img.caption || `Work ${idx + 1}`}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
+                  {img.mediaType === "video" ? (
+                    <>
+                      <video
+                        src={img.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded bg-black/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#f3ede4]">
+                        <PlayCircle className="h-3 w-3" />
+                        Video
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={img.url}
+                      alt={img.caption || `Work ${idx + 1}`}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
                   {img.caption && (
                     <div className="absolute inset-x-0 bottom-0 bg-black/80 px-2.5 py-1.5 text-xs text-[#f3ede4]">
                       <p className="truncate">{img.caption}</p>
@@ -799,11 +817,21 @@ export function CinemaCrimsonTemplate({ profile, extras, navbar }) {
             >
               <X className="h-4 w-4" />
             </button>
-            <img
-              src={selectedImage.url}
-              alt={selectedImage.caption || "Portfolio preview"}
-              className="max-h-[80vh] w-auto rounded object-contain"
-            />
+            {selectedImage.mediaType === "video" ? (
+              <video
+                src={selectedImage.url}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[80vh] w-auto rounded object-contain bg-black"
+              />
+            ) : (
+              <img
+                src={selectedImage.url}
+                alt={selectedImage.caption || "Portfolio preview"}
+                className="max-h-[80vh] w-auto rounded object-contain"
+              />
+            )}
             {selectedImage.caption && (
               <p className="px-3 py-2 text-center text-sm text-[#f3ede4]">
                 {selectedImage.caption}

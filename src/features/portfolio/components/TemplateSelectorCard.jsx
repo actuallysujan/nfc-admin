@@ -81,31 +81,15 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
   };
 
   return (
-    <div
-      className={`rounded-2xl border p-6 transition-colors ${
-        isCrimsonActive
-          ? "border-red-900/50 bg-[#230909]/85"
-          : isSwissActive
-            ? "border-[#d93025]/40 bg-[#1a1a1a]"
-            : "border-white/10 bg-zinc-900/80"
-      }`}
-    >
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors">
       <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-            <LayoutTemplate
-              className={`h-5 w-5 ${
-                isCrimsonActive
-                  ? "text-red-400"
-                  : isSwissActive
-                    ? "text-[#d93025]"
-                    : "text-amber-400"
-              }`}
-            />
-            Portfolio &amp; Website Theme
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <LayoutTemplate className="h-5 w-5 text-sky-500" />
+            People View Theme
           </h2>
-          <p className="text-xs text-zinc-400">
-            Switching templates updates your portfolio, public NFC card, and editor theme.
+          <p className="text-xs text-slate-500">
+            Choose the theme for your People View portfolio and public NFC card.
           </p>
         </div>
       </div>
@@ -113,16 +97,6 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
       <div className="grid gap-4 md:grid-cols-3">
         {PORTFOLIO_TEMPLATES.map((template) => {
           const isSelected = activeTemplate === template.id;
-          const selectedRing = isCrimsonActive
-            ? "border-red-500 bg-[#861313]/25 ring-1 ring-red-500/40"
-            : isSwissActive
-              ? "border-[#d93025] bg-[#d93025]/10 ring-1 ring-[#d93025]/40"
-              : "border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/40";
-          const selectedPill = isCrimsonActive
-            ? "bg-[#f3ede4] text-[#141414]"
-            : isSwissActive
-              ? "bg-[#d93025] text-white"
-              : "bg-amber-500 text-zinc-950";
 
           return (
             <button
@@ -131,18 +105,18 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
               onClick={() => handleSelect(template)}
               className={`group rounded-2xl border p-4 text-left transition-all ${
                 isSelected
-                  ? selectedRing
-                  : "border-white/10 bg-black/30 hover:border-white/25 hover:bg-black/50"
+                  ? "border-sky-400 bg-sky-50/70 ring-1 ring-sky-400/40"
+                  : "border-slate-200 bg-slate-50/70 hover:border-sky-300 hover:bg-sky-50/40"
               }`}
             >
               <TemplateMiniPreview template={template} />
 
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-white">
+                  <span className="text-sm font-semibold text-slate-900">
                     {template.name}
                   </span>
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+                  <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                     {template.badge}
                   </span>
                 </div>
@@ -150,8 +124,8 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                     isSelected
-                      ? selectedPill
-                      : "bg-white/10 text-zinc-300 group-hover:bg-white/20"
+                      ? "bg-sky-500 text-white"
+                      : "bg-sky-100 text-sky-700 group-hover:bg-sky-200"
                   }`}
                 >
                   {isSelected ? (
@@ -165,7 +139,7 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
                 </span>
               </div>
 
-              <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                 {template.description}
               </p>
             </button>

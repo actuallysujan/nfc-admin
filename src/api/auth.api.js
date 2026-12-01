@@ -18,6 +18,7 @@ export function normalizeImages(images = []) {
   return images.map((img) => ({
     ...img,
     url: resolveMediaUrl(img.url || ""),
+    mediaType: img.mediaType || "image",
     caption: img.caption || "",
   }));
 }
@@ -46,11 +47,21 @@ export function normalizeAuthUser(rawUser) {
     email: rawUser.email || "",
     role: (rawUser.role || "").trim().toUpperCase(),
     bio: rawUser.bio || "",
+    personalBio: rawUser.personalBio || "",
+    whatIDoInLife: rawUser.whatIDoInLife || "",
     valueStatement: rawUser.valueStatement || "",
     location: rawUser.location || "",
     availability: rawUser.availability || "",
     whatImGoodAt: rawUser.whatImGoodAt || "",
     nowLine: rawUser.nowLine || "",
+    currentRoleExperienceYears:
+      typeof rawUser.currentRoleExperienceYears === "number"
+        ? rawUser.currentRoleExperienceYears
+        : null,
+    totalExperienceYears:
+      typeof rawUser.totalExperienceYears === "number"
+        ? rawUser.totalExperienceYears
+        : null,
     mobileNumber: rawUser.mobileNumber || "",
     permanentAddress: rawUser.permanentAddress || "",
     currentPosition: rawUser.currentPosition || "",
@@ -60,11 +71,16 @@ export function normalizeAuthUser(rawUser) {
     socialLinks: {
       linkedin: rawUser.socialLinks?.linkedin || "",
       github: rawUser.socialLinks?.github || "",
+      naukri: rawUser.socialLinks?.naukri || "",
       behance: rawUser.socialLinks?.behance || "",
       dribbble: rawUser.socialLinks?.dribbble || "",
       website: rawUser.socialLinks?.website || "",
       whatsapp: rawUser.socialLinks?.whatsapp || "",
       calendly: rawUser.socialLinks?.calendly || "",
+      facebook: rawUser.socialLinks?.facebook || "",
+      instagram: rawUser.socialLinks?.instagram || "",
+      twitter: rawUser.socialLinks?.twitter || "",
+      youtube: rawUser.socialLinks?.youtube || "",
     },
     skills: {
       development: Array.isArray(rawUser.skills?.development)
@@ -87,11 +103,43 @@ export function normalizeAuthUser(rawUser) {
     howIWork: Array.isArray(rawUser.howIWork) ? rawUser.howIWork : [],
     articles: Array.isArray(rawUser.articles) ? rawUser.articles : [],
     experiments: Array.isArray(rawUser.experiments) ? rawUser.experiments : [],
+    developerTheme: rawUser.developerTheme || null,
     seo: {
       metaTitle: rawUser.seo?.metaTitle || "",
       metaDescription: rawUser.seo?.metaDescription || "",
       socialShareImage: resolveMediaUrl(rawUser.seo?.socialShareImage || ""),
     },
+    views: rawUser.views
+      ? {
+          people: rawUser.views.people
+            ? {
+                ...rawUser.views.people,
+                profileImage: resolveMediaUrl(
+                  rawUser.views.people.profileImage || ""
+                ),
+                gallery: normalizeImages(rawUser.views.people.gallery),
+              }
+            : null,
+          developer: rawUser.views.developer
+            ? {
+                ...rawUser.views.developer,
+                profileImage: resolveMediaUrl(
+                  rawUser.views.developer.profileImage || ""
+                ),
+                projects: normalizeProjects(rawUser.views.developer.projects),
+                resume: {
+                  url: resolveMediaUrl(
+                    rawUser.views.developer.resume?.url || ""
+                  ),
+                  filename: rawUser.views.developer.resume?.filename || "",
+                  downloadUrl: resolveMediaUrl(
+                    rawUser.views.developer.resume?.downloadUrl || ""
+                  ),
+                },
+              }
+            : null,
+        }
+      : null,
     isActive: rawUser.isActive ?? true,
     createdAt: rawUser.createdAt || null,
     updatedAt: rawUser.updatedAt || null,

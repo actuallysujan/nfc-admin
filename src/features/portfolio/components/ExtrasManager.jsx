@@ -17,7 +17,13 @@ import { Label } from "@/components/ui/label";
 import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtras";
 import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
 
+const inputCls =
+  "h-9 border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400";
+const inputLgCls =
+  "h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400";
+
 export function ExtrasManager({
+  editMode = "developer",
   profile,
   onSaveToBackend,
   isSaving,
@@ -25,15 +31,18 @@ export function ExtrasManager({
   onDeleteResume,
   isUploadingResume,
   isDeletingResume,
-  isMidnight = false,
 }) {
-  const userId = profile?.userId;
-  const { extras: localExtras, updateExtras } = usePortfolioExtras(userId);
-  const merged = mergeProfileWithExtras(profile, localExtras);
+  const isPeople = editMode === "people";
+  const isDeveloper = !isPeople;
   const resumeInputRef = useRef(null);
-
+  const { extras, updateExtras } = usePortfolioExtras(profile?.userId);
+  const merged = mergeProfileWithExtras(profile, extras);
   const [draft, setDraft] = useState(null);
   const current = draft || merged;
+
+  const currentHowIWork = current.howIWork ?? profile?.howIWork ?? [];
+  const currentArticles = current.articles ?? profile?.articles ?? [];
+  const currentExperiments = current.experiments ?? profile?.experiments ?? [];
 
   const setField = (key, value) => {
     setDraft((prev) => ({ ...(prev || merged), [key]: value }));
@@ -63,81 +72,31 @@ export function ExtrasManager({
     });
   };
 
-  const addProject = () => {
+  const addListItem = (field, fallbackSource, newItem, idPrefix) => {
     setDraft((prev) => {
       const base = prev || merged;
-      return {
-        ...base,
-        projects: [
-          ...(base.projects || []),
-          {
-            id: `proj_${Date.now()}`,
-            title: "",
-            summary: "",
-            coverImage: "",
-            role: "",
-            techStack: [],
-            problem: "",
-            challenge: "",
-            outcome: "",
-            liveUrl: "",
-            githubUrl: "",
-            designUrl: "",
-            demoVideoUrl: "",
-          },
-        ],
-      };
+      const existing = base[field] ?? fallbackSource ?? [];
+      const itemWithId = idPrefix
+        ? { id: `${idPrefix}_${Date.now()}`, ...newItem }
+        : newItem;
+      return { ...base, [field]: [...existing, itemWithId] };
     });
   };
 
-  const updateProject = (idx, key, value) => {
+  const updateListItem = (field, fallbackSource, idx, key, value) => {
     setDraft((prev) => {
       const base = prev || merged;
-      const next = [...(base.projects || [])];
+      const next = [...(base[field] ?? fallbackSource ?? [])];
       next[idx] = { ...next[idx], [key]: value };
-      return { ...base, projects: next };
+      return { ...base, [field]: next };
     });
   };
 
-  const removeProject = (idx) => {
+  const removeListItem = (field, fallbackSource, idx) => {
     setDraft((prev) => {
       const base = prev || merged;
-      return {
-        ...base,
-        projects: (base.projects || []).filter((_, i) => i !== idx),
-      };
-    });
-  };
-
-  const addTestimonial = () => {
-    setDraft((prev) => {
-      const base = prev || merged;
-      return {
-        ...base,
-        testimonials: [
-          ...(base.testimonials || []),
-          { id: `test_${Date.now()}`, name: "", role: "", quote: "" },
-        ],
-      };
-    });
-  };
-
-  const updateTestimonial = (idx, key, value) => {
-    setDraft((prev) => {
-      const base = prev || merged;
-      const next = [...(base.testimonials || [])];
-      next[idx] = { ...next[idx], [key]: value };
-      return { ...base, testimonials: next };
-    });
-  };
-
-  const removeTestimonial = (idx) => {
-    setDraft((prev) => {
-      const base = prev || merged;
-      return {
-        ...base,
-        testimonials: (base.testimonials || []).filter((_, i) => i !== idx),
-      };
+      const existing = base[field] ?? fallbackSource ?? [];
+      return { ...base, [field]: existing.filter((_, i) => i !== idx) };
     });
   };
 
@@ -183,15 +142,58 @@ export function ExtrasManager({
       (t) => t.name?.trim() && t.quote?.trim()
     );
 
+    const sanitizedHowIWork = currentHowIWork
+      .filter((step) => step.title?.trim())
+      .map((step, idx) => ({
+        stepNumber: Number(step.stepNumber) || idx + 1,
+        title: step.title.trim(),
+        description: step.description || "",
+      }));
+
+    const sanitizedArticles = currentArticles
+      .filter((art) => art.title?.trim())
+      .map((art) => ({
+        title: art.title.trim(),
+        url: art.url || "",
+        platform: art.platform || "",
+        publishedAt: art.publishedAt || undefined,
+        summary: art.summary || "",
+      }));
+
+    const sanitizedExperiments = currentExperiments
+      .filter((exp) => exp.title?.trim())
+      .map((exp) => ({
+        title: exp.title.trim(),
+        url: exp.url || "",
+        tag: exp.tag || "",
+        description: exp.description || "",
+      }));
+
+    const rawCurExp =
+      current.currentRoleExperienceYears ?? profile?.currentRoleExperienceYears;
+    const rawTotExp =
+      current.totalExperienceYears ?? profile?.totalExperienceYears;
+
     const payload = {
       valueStatement: current.valueStatement || "",
       availability: current.availability || "",
       whatImGoodAt: current.whatImGoodAt || "",
       nowLine: current.nowLine || "",
+      whatIDoInLife: current.whatIDoInLife ?? profile?.whatIDoInLife ?? "",
+      personalBio: current.personalBio ?? profile?.personalBio ?? "",
+      ...(rawCurExp !== "" && rawCurExp !== null && rawCurExp !== undefined
+        ? { currentRoleExperienceYears: Number(rawCurExp) }
+        : {}),
+      ...(rawTotExp !== "" && rawTotExp !== null && rawTotExp !== undefined
+        ? { totalExperienceYears: Number(rawTotExp) }
+        : {}),
       skills: current.skills || { development: [], design: [], tools: [] },
       socialLinks: current.socialLinks || {},
       projects: sanitizedProjects,
       testimonials: sanitizedTestimonials,
+      howIWork: sanitizedHowIWork,
+      articles: sanitizedArticles,
+      experiments: sanitizedExperiments,
     };
 
     try {
@@ -204,25 +206,19 @@ export function ExtrasManager({
   };
 
   return (
-    <div
-      className={`space-y-6 rounded-2xl border p-6 ${
-        isMidnight
-          ? "border-sky-400/20 bg-[#051424]/85"
-          : "border-white/10 bg-zinc-900/80"
-      }`}
-    >
+    <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-            <Sparkles
-              className={`h-5 w-5 ${
-                isMidnight ? "text-sky-300" : "text-amber-400"
-              }`}
-            />
-            Extended Portfolio Sections
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+            <Sparkles className="h-5 w-5 text-sky-500" />
+            {isPeople
+              ? "People View Details & Socials"
+              : "Developer View Sections & Links"}
           </h2>
-          <p className="text-xs text-zinc-400">
-            Synced directly to your backend profile: availability, grouped skills, projects, social links, resume PDF &amp; testimonials.
+          <p className="text-xs text-slate-500">
+            {isPeople
+              ? "Manage what you do in life, personal bio, availability, and personal social accounts."
+              : "Manage resume PDF, experience years, skills, projects, workflow, articles, experiments & developer links."}
           </p>
         </div>
 
@@ -230,11 +226,7 @@ export function ExtrasManager({
           type="button"
           disabled={isSaving}
           onClick={handleSaveExtras}
-          className={
-            isMidnight
-              ? "bg-[#bae6fd] font-bold text-[#041222] hover:bg-sky-200"
-              : "bg-amber-500 font-bold text-zinc-950 hover:bg-amber-400"
-          }
+          className="bg-sky-500 font-bold text-white hover:bg-sky-600"
         >
           {isSaving ? (
             <>
@@ -250,11 +242,12 @@ export function ExtrasManager({
         </Button>
       </div>
 
-      {/* Resume PDF Upload */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-zinc-950/70 p-4">
+      {/* Resume PDF Upload (Developer View) */}
+      {isDeveloper && (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/50 p-4">
         <div>
-          <p className="text-sm font-semibold text-white">Resume (PDF)</p>
-          <p className="text-xs text-zinc-400">
+          <p className="text-sm font-semibold text-slate-900">Resume (PDF)</p>
+          <p className="text-xs text-slate-500">
             {profile?.resumeUrl
               ? profile.resumeFilename || "Resume PDF uploaded"
               : "Upload a PDF resume (max 10MB) for visitors to download."}
@@ -276,7 +269,7 @@ export function ExtrasManager({
             variant="outline"
             disabled={isUploadingResume || isDeletingResume}
             onClick={() => resumeInputRef.current?.click()}
-            className="border-white/15 bg-white/5 text-xs text-zinc-100 hover:bg-white/10"
+            className="border-sky-200 bg-white text-xs font-semibold text-sky-700 hover:bg-sky-100"
           >
             {isUploadingResume ? (
               <>
@@ -297,7 +290,7 @@ export function ExtrasManager({
                 href={profile.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 text-xs font-medium text-zinc-100 hover:bg-white/10"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-sky-500 px-3 text-xs font-semibold text-white hover:bg-sky-600"
               >
                 <FileDown className="h-3.5 w-3.5" />
                 View
@@ -309,7 +302,7 @@ export function ExtrasManager({
                 variant="outline"
                 disabled={isDeletingResume || isUploadingResume}
                 onClick={onDeleteResume}
-                className="border-red-500/30 bg-red-500/10 text-xs text-red-300 hover:bg-red-500/20"
+                className="border-red-200 bg-red-50 text-xs text-red-600 hover:bg-red-100"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </Button>
@@ -317,143 +310,293 @@ export function ExtrasManager({
           )}
         </div>
       </div>
+      )}
 
-      {/* Value Statement, Availability, Strengths, Now */}
+      {/* People & Developer Headline Fields */}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label className="text-zinc-300">One-Sentence Value Statement (Hero)</Label>
+          <Label className="text-slate-700">
+            One-Sentence Value Statement (Hero)
+          </Label>
           <Input
             placeholder="I build fast mobile apps & high-converting UI systems for startups."
             value={current.valueStatement || ""}
             onChange={(e) => setField("valueStatement", e.target.value)}
-            className="h-10 border-white/15 bg-zinc-950 text-white placeholder:text-zinc-500"
+            className={inputLgCls}
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-zinc-300">Availability</Label>
+          <Label className="text-slate-700">Availability</Label>
           <Input
             placeholder="Open to full-time & freelance"
             value={current.availability || ""}
             onChange={(e) => setField("availability", e.target.value)}
-            className="h-10 border-white/15 bg-zinc-950 text-white placeholder:text-zinc-500"
+            className={inputLgCls}
           />
         </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-zinc-300">What I&apos;m Good At (1 line)</Label>
-          <Input
-            placeholder="Turning complex ideas into fast, intuitive products."
-            value={current.whatImGoodAt || ""}
-            onChange={(e) => setField("whatImGoodAt", e.target.value)}
-            className="h-10 border-white/15 bg-zinc-950 text-white placeholder:text-zinc-500"
-          />
-        </div>
+        {isDeveloper && (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-slate-700">
+                What I&apos;m Good At (1 line)
+              </Label>
+              <Input
+                placeholder="Turning complex ideas into fast, intuitive products."
+                value={current.whatImGoodAt || ""}
+                onChange={(e) => setField("whatImGoodAt", e.target.value)}
+                className={inputLgCls}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-slate-700">
+                Current Role Experience (Years, optional)
+              </Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.5"
+                placeholder="Auto-calculated from Experience if blank"
+                value={
+                  current.currentRoleExperienceYears ??
+                  profile?.currentRoleExperienceYears ??
+                  ""
+                }
+                onChange={(e) =>
+                  setField("currentRoleExperienceYears", e.target.value)
+                }
+                className={inputLgCls}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label className="text-slate-700">
+                Total Experience (Years, optional)
+              </Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.5"
+                placeholder="Auto-calculated from Experience if blank"
+                value={
+                  current.totalExperienceYears ??
+                  profile?.totalExperienceYears ??
+                  ""
+                }
+                onChange={(e) =>
+                  setField("totalExperienceYears", e.target.value)
+                }
+                className={inputLgCls}
+              />
+            </div>
+          </>
+        )}
 
         <div className="space-y-1.5 sm:col-span-2">
-          <Label className="text-zinc-300">Now (Currently building / learning)</Label>
+          <Label className="text-slate-700">
+            Now (Currently building / learning)
+          </Label>
           <Input
             placeholder="Building an AI-assisted NFC smart card platform."
             value={current.nowLine || ""}
             onChange={(e) => setField("nowLine", e.target.value)}
-            className="h-10 border-white/15 bg-zinc-950 text-white placeholder:text-zinc-500"
+            className={inputLgCls}
           />
         </div>
+
+        {isPeople && (
+          <>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-slate-700">
+                What I Do in Life (People View)
+              </Label>
+              <Input
+                placeholder="Software Engineer, Photographer & Traveller"
+                value={current.whatIDoInLife ?? profile?.whatIDoInLife ?? ""}
+                onChange={(e) => setField("whatIDoInLife", e.target.value)}
+                className={inputLgCls}
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label className="text-slate-700">
+                Personal Bio (People View)
+              </Label>
+              <textarea
+                rows={3}
+                placeholder="How you introduce yourself to the outer world..."
+                value={current.personalBio ?? profile?.personalBio ?? ""}
+                onChange={(e) => setField("personalBio", e.target.value)}
+                className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-400 focus:bg-white focus:outline-none"
+              />
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Grouped Skills */}
-      <div className="space-y-3 border-t border-white/10 pt-5">
-        <h3 className="text-sm font-semibold text-white">
+      {/* Grouped Skills (Developer View) */}
+      {isDeveloper && (
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <h3 className="text-sm font-semibold text-slate-900">
           Grouped Skills (comma-separated)
         </h3>
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-300">Development</Label>
+            <Label className="text-xs text-slate-600">Development</Label>
             <Input
               defaultValue={(current.skills?.development || []).join(", ")}
               onBlur={(e) => setSkillsText("development", e.target.value)}
               placeholder="React, Next.js, Node.js, MongoDB"
-              className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
+              className={inputCls}
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-300">Design</Label>
+            <Label className="text-xs text-slate-600">Design</Label>
             <Input
               defaultValue={(current.skills?.design || []).join(", ")}
               onBlur={(e) => setSkillsText("design", e.target.value)}
               placeholder="Figma, Prototyping, UI/UX"
-              className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
+              className={inputCls}
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-300">Other Tools</Label>
+            <Label className="text-xs text-slate-600">Other Tools</Label>
             <Input
               defaultValue={(current.skills?.tools || []).join(", ")}
               onBlur={(e) => setSkillsText("tools", e.target.value)}
               placeholder="Git, Postman, Vercel"
-              className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
+              className={inputCls}
             />
           </div>
         </div>
       </div>
+      )}
 
       {/* Social & Booking Links */}
-      <div className="space-y-3 border-t border-white/10 pt-5">
-        <h3 className="text-sm font-semibold text-white">
-          Social &amp; Contact Links
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <h3 className="text-sm font-semibold text-slate-900">
+          {isPeople ? "Personal Social Accounts" : "Developer & Contact Links"}
         </h3>
         <div className="grid gap-3 sm:grid-cols-3">
+          {isDeveloper && (
+            <>
+              <Input
+                placeholder="LinkedIn URL"
+                value={current.socialLinks?.linkedin || ""}
+                onChange={(e) => setSocial("linkedin", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="GitHub URL"
+                value={current.socialLinks?.github || ""}
+                onChange={(e) => setSocial("github", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Naukri Profile URL"
+                value={current.socialLinks?.naukri || ""}
+                onChange={(e) => setSocial("naukri", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Behance URL"
+                value={current.socialLinks?.behance || ""}
+                onChange={(e) => setSocial("behance", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Dribbble URL"
+                value={current.socialLinks?.dribbble || ""}
+                onChange={(e) => setSocial("dribbble", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Calendly URL"
+                value={current.socialLinks?.calendly || ""}
+                onChange={(e) => setSocial("calendly", e.target.value)}
+                className={inputCls}
+              />
+            </>
+          )}
           <Input
-            placeholder="LinkedIn URL"
-            value={current.socialLinks?.linkedin || ""}
-            onChange={(e) => setSocial("linkedin", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
-          />
-          <Input
-            placeholder="GitHub URL"
-            value={current.socialLinks?.github || ""}
-            onChange={(e) => setSocial("github", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
-          />
-          <Input
-            placeholder="Behance URL"
-            value={current.socialLinks?.behance || ""}
-            onChange={(e) => setSocial("behance", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
-          />
-          <Input
-            placeholder="Dribbble URL"
-            value={current.socialLinks?.dribbble || ""}
-            onChange={(e) => setSocial("dribbble", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
+            placeholder="Website URL"
+            value={current.socialLinks?.website || ""}
+            onChange={(e) => setSocial("website", e.target.value)}
+            className={inputCls}
           />
           <Input
             placeholder="WhatsApp link (https://wa.me/...)"
             value={current.socialLinks?.whatsapp || ""}
             onChange={(e) => setSocial("whatsapp", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
+            className={inputCls}
           />
-          <Input
-            placeholder="Calendly URL"
-            value={current.socialLinks?.calendly || ""}
-            onChange={(e) => setSocial("calendly", e.target.value)}
-            className="h-9 border-white/15 bg-zinc-950 text-xs text-white"
-          />
+          {isPeople && (
+            <>
+              <Input
+                placeholder="Instagram URL"
+                value={current.socialLinks?.instagram || ""}
+                onChange={(e) => setSocial("instagram", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Facebook URL"
+                value={current.socialLinks?.facebook || ""}
+                onChange={(e) => setSocial("facebook", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="Twitter / X URL"
+                value={current.socialLinks?.twitter || ""}
+                onChange={(e) => setSocial("twitter", e.target.value)}
+                className={inputCls}
+              />
+              <Input
+                placeholder="YouTube URL"
+                value={current.socialLinks?.youtube || ""}
+                onChange={(e) => setSocial("youtube", e.target.value)}
+                className={inputCls}
+              />
+            </>
+          )}
         </div>
       </div>
 
-      {/* Featured Case Study Projects */}
-      <div className="space-y-3 border-t border-white/10 pt-5">
+      {/* Featured Case Study Projects (Developer View) */}
+      {isDeveloper && (
+      <>
+      <div className="space-y-3 border-t border-slate-200 pt-5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-slate-900">
             Featured Projects / Case Studies ({current.projects?.length || 0})
           </h3>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={addProject}
-            className="border-white/15 bg-white/5 text-xs text-zinc-200 hover:bg-white/10"
+            onClick={() =>
+              addListItem(
+                "projects",
+                [],
+                {
+                  title: "",
+                  summary: "",
+                  coverImage: "",
+                  role: "",
+                  techStack: [],
+                  problem: "",
+                  challenge: "",
+                  outcome: "",
+                  liveUrl: "",
+                  githubUrl: "",
+                  designUrl: "",
+                  demoVideoUrl: "",
+                },
+                "proj"
+              )
+            }
+            className="border-sky-200 bg-sky-50 text-xs font-semibold text-sky-700 hover:bg-sky-100"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Add Project
@@ -467,96 +610,164 @@ export function ExtrasManager({
           return (
             <div
               key={proj._id || proj.id || idx}
-              className="space-y-3 rounded-xl border border-white/10 bg-zinc-950/70 p-4"
+              className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-400">
+                <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
                   Project #{idx + 1}
                 </span>
-                <button
+                <Button
                   type="button"
-                  onClick={() => removeProject(idx)}
-                  className="text-xs text-red-400 hover:text-red-300"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => removeListItem("projects", [], idx)}
+                  className="text-red-500 hover:bg-red-50 hover:text-red-600"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Input
                   placeholder="Project Title *"
                   value={proj.title}
-                  onChange={(e) => updateProject(idx, "title", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  onChange={(e) =>
+                    updateListItem("projects", [], idx, "title", e.target.value)
+                  }
+                  className={inputCls}
                 />
                 <Input
-                  placeholder="Your Role (e.g. Lead Developer & UI Designer)"
+                  placeholder="Your Role (e.g. Lead Developer)"
                   value={proj.role}
-                  onChange={(e) => updateProject(idx, "role", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  onChange={(e) =>
+                    updateListItem("projects", [], idx, "role", e.target.value)
+                  }
+                  className={inputCls}
                 />
                 <Input
-                  placeholder="One-line summary"
+                  placeholder="Short Summary"
                   value={proj.summary}
-                  onChange={(e) => updateProject(idx, "summary", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white sm:col-span-2"
+                  onChange={(e) =>
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "summary",
+                      e.target.value
+                    )
+                  }
+                  className={`${inputCls} sm:col-span-2`}
                 />
                 <Input
                   placeholder="Cover Image URL"
                   value={proj.coverImage}
                   onChange={(e) =>
-                    updateProject(idx, "coverImage", e.target.value)
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "coverImage",
+                      e.target.value
+                    )
                   }
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Tech stack (comma-separated)"
                   value={techString}
                   onChange={(e) =>
-                    updateProject(idx, "techStack", e.target.value)
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "techStack",
+                      e.target.value
+                    )
                   }
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Problem it solved"
                   value={proj.problem}
-                  onChange={(e) => updateProject(idx, "problem", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  onChange={(e) =>
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "problem",
+                      e.target.value
+                    )
+                  }
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Key challenge & how you solved it"
                   value={proj.challenge}
                   onChange={(e) =>
-                    updateProject(idx, "challenge", e.target.value)
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "challenge",
+                      e.target.value
+                    )
                   }
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Result / Outcome (e.g. 40% faster checkout)"
                   value={proj.outcome}
-                  onChange={(e) => updateProject(idx, "outcome", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  onChange={(e) =>
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "outcome",
+                      e.target.value
+                    )
+                  }
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Live URL"
                   value={proj.liveUrl}
-                  onChange={(e) => updateProject(idx, "liveUrl", e.target.value)}
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  onChange={(e) =>
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "liveUrl",
+                      e.target.value
+                    )
+                  }
+                  className={inputCls}
                 />
                 <Input
                   placeholder="GitHub URL"
                   value={proj.githubUrl}
                   onChange={(e) =>
-                    updateProject(idx, "githubUrl", e.target.value)
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "githubUrl",
+                      e.target.value
+                    )
                   }
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  className={inputCls}
                 />
                 <Input
                   placeholder="Figma / Behance URL"
                   value={proj.designUrl}
                   onChange={(e) =>
-                    updateProject(idx, "designUrl", e.target.value)
+                    updateListItem(
+                      "projects",
+                      [],
+                      idx,
+                      "designUrl",
+                      e.target.value
+                    )
                   }
-                  className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                  className={inputCls}
                 />
               </div>
             </div>
@@ -564,18 +775,342 @@ export function ExtrasManager({
         })}
       </div>
 
-      {/* Testimonials */}
-      <div className="space-y-3 border-t border-white/10 pt-5">
+      {/* How I Work (Developer View) */}
+      <div className="space-y-3 border-t border-slate-200 pt-5">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-slate-900">
+            How I Work — Developer Workflow ({currentHowIWork.length})
+          </h3>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              addListItem("howIWork", profile?.howIWork, {
+                stepNumber: currentHowIWork.length + 1,
+                title: "",
+                description: "",
+              })
+            }
+            className="border-sky-200 bg-sky-50 text-xs font-semibold text-sky-700 hover:bg-sky-100"
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Add Step
+          </Button>
+        </div>
+
+        {currentHowIWork.map((step, idx) => (
+          <div
+            key={step._id || idx}
+            className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-12"
+          >
+            <Input
+              type="number"
+              min="1"
+              placeholder="#"
+              value={step.stepNumber ?? idx + 1}
+              onChange={(e) =>
+                updateListItem(
+                  "howIWork",
+                  profile?.howIWork,
+                  idx,
+                  "stepNumber",
+                  e.target.value
+                )
+              }
+              className={`${inputCls} sm:col-span-2`}
+            />
+            <Input
+              placeholder="Step Title (e.g. Architecture & API Design)"
+              value={step.title || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "howIWork",
+                  profile?.howIWork,
+                  idx,
+                  "title",
+                  e.target.value
+                )
+              }
+              className={`${inputCls} sm:col-span-9`}
+            />
+            <div className="flex justify-end sm:col-span-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() =>
+                  removeListItem("howIWork", profile?.howIWork, idx)
+                }
+                className="text-red-500 hover:bg-red-50 hover:text-red-600"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+            <Input
+              placeholder="Short description..."
+              value={step.description || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "howIWork",
+                  profile?.howIWork,
+                  idx,
+                  "description",
+                  e.target.value
+                )
+              }
+              className={`${inputCls} sm:col-span-12`}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Articles & Writing (Developer View) */}
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Articles &amp; Technical Writing ({currentArticles.length})
+          </h3>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              addListItem("articles", profile?.articles, {
+                title: "",
+                url: "",
+                platform: "",
+                publishedAt: "",
+                summary: "",
+              })
+            }
+            className="border-sky-200 bg-sky-50 text-xs font-semibold text-sky-700 hover:bg-sky-100"
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Add Article
+          </Button>
+        </div>
+
+        {currentArticles.map((art, idx) => (
+          <div
+            key={art._id || idx}
+            className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2"
+          >
+            <Input
+              placeholder="Article Title *"
+              value={art.title || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "articles",
+                  profile?.articles,
+                  idx,
+                  "title",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+            <div className="flex gap-2">
+              <Input
+                placeholder="Article URL"
+                value={art.url || ""}
+                onChange={(e) =>
+                  updateListItem(
+                    "articles",
+                    profile?.articles,
+                    idx,
+                    "url",
+                    e.target.value
+                  )
+                }
+                className={inputCls}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() =>
+                  removeListItem("articles", profile?.articles, idx)
+                }
+                className="text-red-500 hover:bg-red-50 hover:text-red-600"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+            <Input
+              placeholder="Platform (e.g. Medium, Dev.to)"
+              value={art.platform || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "articles",
+                  profile?.articles,
+                  idx,
+                  "platform",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+            <Input
+              type="date"
+              value={
+                art.publishedAt ? String(art.publishedAt).slice(0, 10) : ""
+              }
+              onChange={(e) =>
+                updateListItem(
+                  "articles",
+                  profile?.articles,
+                  idx,
+                  "publishedAt",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+            <Input
+              placeholder="One-line summary..."
+              value={art.summary || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "articles",
+                  profile?.articles,
+                  idx,
+                  "summary",
+                  e.target.value
+                )
+              }
+              className={`${inputCls} sm:col-span-2`}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Experiments & Labs (Developer View) */}
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Experiments &amp; Labs ({currentExperiments.length})
+          </h3>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              addListItem("experiments", profile?.experiments, {
+                title: "",
+                url: "",
+                tag: "",
+                description: "",
+              })
+            }
+            className="border-sky-200 bg-sky-50 text-xs font-semibold text-sky-700 hover:bg-sky-100"
+          >
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
+            Add Experiment
+          </Button>
+        </div>
+
+        {currentExperiments.map((exp, idx) => (
+          <div
+            key={exp._id || idx}
+            className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2"
+          >
+            <Input
+              placeholder="Experiment Title *"
+              value={exp.title || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "experiments",
+                  profile?.experiments,
+                  idx,
+                  "title",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+            <div className="flex gap-2">
+              <Input
+                placeholder="Live / Repo URL"
+                value={exp.url || ""}
+                onChange={(e) =>
+                  updateListItem(
+                    "experiments",
+                    profile?.experiments,
+                    idx,
+                    "url",
+                    e.target.value
+                  )
+                }
+                className={inputCls}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() =>
+                  removeListItem("experiments", profile?.experiments, idx)
+                }
+                className="text-red-500 hover:bg-red-50 hover:text-red-600"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+            <Input
+              placeholder="Tag (e.g. AI, CLI, WebGL)"
+              value={exp.tag || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "experiments",
+                  profile?.experiments,
+                  idx,
+                  "tag",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+            <Input
+              placeholder="Short description..."
+              value={exp.description || ""}
+              onChange={(e) =>
+                updateListItem(
+                  "experiments",
+                  profile?.experiments,
+                  idx,
+                  "description",
+                  e.target.value
+                )
+              }
+              className={inputCls}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Testimonials */}
+      <div className="space-y-3 border-t border-slate-200 pt-5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">
             Testimonials ({current.testimonials?.length || 0})
           </h3>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={addTestimonial}
-            className="border-white/15 bg-white/5 text-xs text-zinc-200 hover:bg-white/10"
+            onClick={() =>
+              addListItem(
+                "testimonials",
+                [],
+                {
+                  name: "",
+                  role: "",
+                  quote: "",
+                },
+                "test"
+              )
+            }
+            className="border-sky-200 bg-sky-50 text-xs font-semibold text-sky-700 hover:bg-sky-100"
           >
             <Plus className="mr-1.5 h-3.5 w-3.5" />
             Add Testimonial
@@ -585,27 +1120,43 @@ export function ExtrasManager({
         {(current.testimonials || []).map((t, idx) => (
           <div
             key={t._id || t.id || idx}
-            className="grid gap-3 rounded-xl border border-white/10 bg-zinc-950/70 p-4 sm:grid-cols-2"
+            className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2"
           >
             <Input
               placeholder="Client / Manager Name"
               value={t.name}
-              onChange={(e) => updateTestimonial(idx, "name", e.target.value)}
-              className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+              onChange={(e) =>
+                updateListItem(
+                  "testimonials",
+                  [],
+                  idx,
+                  "name",
+                  e.target.value
+                )
+              }
+              className={inputCls}
             />
             <div className="flex gap-2">
               <Input
                 placeholder="Role / Company"
                 value={t.role}
-                onChange={(e) => updateTestimonial(idx, "role", e.target.value)}
-                className="h-9 border-white/15 bg-zinc-900 text-xs text-white"
+                onChange={(e) =>
+                  updateListItem(
+                    "testimonials",
+                    [],
+                    idx,
+                    "role",
+                    e.target.value
+                  )
+                }
+                className={inputCls}
               />
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => removeTestimonial(idx)}
-                className="text-red-400 hover:text-red-300"
+                onClick={() => removeListItem("testimonials", [], idx)}
+                className="text-red-500 hover:bg-red-50 hover:text-red-600"
               >
                 <Trash2 className="h-4 w-4" />
               </Button>
@@ -613,12 +1164,22 @@ export function ExtrasManager({
             <Input
               placeholder="One-line quote..."
               value={t.quote}
-              onChange={(e) => updateTestimonial(idx, "quote", e.target.value)}
-              className="h-9 border-white/15 bg-zinc-900 text-xs text-white sm:col-span-2"
+              onChange={(e) =>
+                updateListItem(
+                  "testimonials",
+                  [],
+                  idx,
+                  "quote",
+                  e.target.value
+                )
+              }
+              className={`${inputCls} sm:col-span-2`}
             />
           </div>
         ))}
       </div>
+      </>
+      )}
     </div>
   );
 }

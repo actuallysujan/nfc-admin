@@ -32,18 +32,18 @@ export function ProfilePictureManager({
   };
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-6">
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-white">Profile Picture</h2>
-          <p className="text-xs text-zinc-400">
+          <h2 className="text-lg font-semibold text-slate-900">Profile Picture</h2>
+          <p className="text-xs text-slate-500">
             JPG, PNG, GIF or WEBP up to 5MB. Shown on your About section.
           </p>
         </div>
       </div>
 
       <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-white/80 bg-zinc-800 shadow-lg">
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-sky-200 bg-sky-50 shadow-sm">
           {profileImage ? (
             <img
               src={profileImage}
@@ -51,7 +51,7 @@ export function ProfilePictureManager({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-zinc-400">
+            <div className="flex h-full w-full items-center justify-center text-sky-400">
               <UserRound className="h-9 w-9" />
             </div>
           )}
@@ -70,7 +70,7 @@ export function ProfilePictureManager({
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="bg-amber-500 font-semibold text-zinc-950 hover:bg-amber-400"
+            className="bg-sky-500 font-semibold text-white hover:bg-sky-600"
           >
             {isUploading ? (
               <>

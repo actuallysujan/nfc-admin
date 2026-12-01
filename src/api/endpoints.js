@@ -2,8 +2,11 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
     PROFILE: "/auth/profile",
+    PROFILE_PEOPLE: "/auth/profile/people",
+    PROFILE_DEVELOPER: "/auth/profile/developer",
     PROFILE_PICTURE: "/auth/profile/picture",
     PROFILE_IMAGES: "/auth/profile/images",
+    PROFILE_VIDEO: "/auth/profile/video",
     PROFILE_IMAGE_BY_ID: (imageId) => `/auth/profile/images/${imageId}`,
     PROFILE_RESUME: "/auth/profile/resume",
     PROFILE_PROJECT_IMAGES: "/auth/profile/projects/images",

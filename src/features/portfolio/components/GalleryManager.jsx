@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, Save, Trash2, Upload, X } from "lucide-react";
+import { Film, ImagePlus, Loader2, Save, Trash2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,16 +12,31 @@ const MAX_GALLERY_BATCH = 10;
 export function GalleryManager({
   images = [],
   onUploadImages,
+  onUploadVideo,
   onUpdateCaption,
   onDeleteImage,
   isUploading,
+  isUploadingVideo,
   isUpdatingCaption,
   isDeletingImage,
 }) {
   const fileInputRef = useRef(null);
+  const videoInputRef = useRef(null);
   const [stagedItems, setStagedItems] = useState([]);
   const [captionDrafts, setCaptionDrafts] = useState({});
   const [activeImageId, setActiveImageId] = useState(null);
+  const hasVideo = images.some((item) => item.mediaType === "video");
+
+  const handleSelectVideo = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !onUploadVideo) return;
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error("Gallery video must be 50MB or less.");
+      return;
+    }
+    await onUploadVideo({ file });
+  };
 
   const handleSelectFiles = (e) => {
     const picked = Array.from(e.target.files || []);
@@ -102,18 +117,18 @@ export function GalleryManager({
   };
 
   return (
-    <div className="space-y-6 rounded-2xl border border-white/10 bg-zinc-900/80 p-6">
+    <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-white">
-            Portfolio Showcase Images
+          <h2 className="text-lg font-semibold text-slate-900">
+            Portfolio Showcase Images &amp; Video
           </h2>
-          <p className="text-xs text-zinc-400">
-            Upload work samples (max 10 per upload, 5MB each) and manage captions.
+          <p className="text-xs text-slate-500">
+            Upload images (max 5MB each) or 1 short video (max 50MB). People View shows up to 4 items including 1 video.
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -123,24 +138,49 @@ export function GalleryManager({
             className="hidden"
           />
 
+          <input
+            ref={videoInputRef}
+            type="file"
+            accept="video/mp4,video/webm,video/quicktime"
+            onChange={handleSelectVideo}
+            className="hidden"
+          />
+
           <Button
             type="button"
             variant="outline"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className="border-amber-400/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:text-amber-200"
+            className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 hover:text-sky-800"
           >
             <ImagePlus className="mr-2 h-4 w-4" />
             Add Images
           </Button>
+
+          {onUploadVideo && (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isUploadingVideo}
+              onClick={() => videoInputRef.current?.click()}
+              className="border-sky-200 bg-sky-500 text-white hover:bg-sky-600"
+            >
+              {isUploadingVideo ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Film className="mr-2 h-4 w-4" />
+              )}
+              {hasVideo ? "Replace Video" : "Upload Video (Max 1)"}
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Staged upload queue */}
       {stagedItems.length > 0 && (
-        <div className="space-y-4 rounded-xl border border-amber-400/30 bg-zinc-950/80 p-4">
+        <div className="space-y-4 rounded-xl border border-sky-200 bg-sky-50/60 p-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
               Ready to Upload ({stagedItems.length})
             </p>
             <Button
@@ -148,7 +188,7 @@ export function GalleryManager({
               size="sm"
               disabled={isUploading}
               onClick={handleUploadBatch}
-              className="bg-amber-500 font-semibold text-zinc-950 hover:bg-amber-400"
+              className="bg-sky-500 font-semibold text-white hover:bg-sky-600"
             >
               {isUploading ? (
                 <>
@@ -209,14 +249,30 @@ export function GalleryManager({
             return (
               <div
                 key={image._id}
-                className="flex flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-zinc-950/90 p-3"
+                className="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 p-3"
               >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-zinc-900">
-                  <img
-                    src={image.url}
-                    alt={image.caption || "Portfolio work"}
-                    className="h-full w-full object-cover"
-                  />
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-slate-200">
+                  {image.mediaType === "video" ? (
+                    <>
+                      <video
+                        src={image.url}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold uppercase text-sky-300">
+                        <Film className="h-3 w-3" />
+                        Video
+                      </span>
+                    </>
+                  ) : (
+                    <img
+                      src={image.url}
+                      alt={image.caption || "Portfolio work"}
+                      className="h-full w-full object-cover"
+                    />
+                  )}
                 </div>
 
                 <div className="mt-3 space-y-2.5">
@@ -231,7 +287,7 @@ export function GalleryManager({
                       }))
                     }
                     placeholder="Add a caption..."
-                    className="h-8 border-white/15 bg-zinc-900 text-xs text-white placeholder:text-zinc-500"
+                    className="h-8 border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400"
                   />
 
                   <div className="flex items-center gap-2">
@@ -241,7 +297,7 @@ export function GalleryManager({
                       variant="outline"
                       disabled={isRowBusy}
                       onClick={() => handleSaveCaption(image)}
-                      className="flex-1 border-white/15 bg-white/5 text-xs text-white hover:bg-white/15"
+                      className="flex-1 border-sky-200 bg-sky-50 text-xs text-sky-700 hover:bg-sky-100"
                     >
                       {isRowBusy && isUpdatingCaption ? (
                         <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
