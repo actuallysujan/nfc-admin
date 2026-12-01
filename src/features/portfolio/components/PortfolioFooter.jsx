@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MapPin, Phone, Check, Copy } from "lucide-react";
+import { Mail, MapPin, Phone, Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AmberSquiggle } from "@/features/portfolio/components/PortfolioDecorations";
@@ -25,12 +25,9 @@ export function PortfolioFooter({ profile }) {
   };
 
   return (
-    <footer id="contact" className="relative pt-16">
-      <div className="mx-auto max-w-6xl px-4 pb-16 text-center sm:px-6">
+    <footer id="contact" className="relative pt-8 sm:pt-10">
+      <div className="mx-auto max-w-6xl px-4 pb-10 text-center sm:px-6 sm:pb-12">
         <div className="relative inline-block max-w-full">
-          <p className="portfolio-script relative z-10 -mb-3 text-3xl font-bold sm:-mb-7 sm:text-5xl">
-            For Attention
-          </p>
           <h2 className="portfolio-display text-[2.85rem] text-white sm:text-[6.5rem] md:text-[8.5rem]">
             THANK YOU
           </h2>
@@ -66,12 +63,28 @@ export function PortfolioFooter({ profile }) {
             )}
           </button>
 
-          <div className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
-              <MapPin className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 truncate">{address}</span>
-          </div>
+          {address !== "Not provided" ? (
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open in Google Maps"
+              className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900 transition-colors hover:bg-white"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
+                <MapPin className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 truncate">{address}</span>
+              <ExternalLink className="ml-auto h-3.5 w-3.5 shrink-0 text-zinc-400" />
+            </a>
+          ) : (
+            <div className="flex min-w-0 items-center justify-center gap-3 overflow-hidden rounded-xl border border-zinc-300/80 bg-white/70 px-4 py-3 text-left text-sm font-medium text-zinc-900">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white">
+                <MapPin className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 truncate">{address}</span>
+            </div>
+          )}
 
           <button
             type="button"

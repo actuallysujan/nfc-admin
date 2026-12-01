@@ -5,7 +5,8 @@
 
 export const TEMPLATE_IDS = {
   EDITORIAL_DARK: "editorial-dark",
-  MIDNIGHT_STUDIO: "midnight-studio",
+  CINEMA_CRIMSON: "cinema-crimson",
+  SWISS_EDITORIAL: "swiss-editorial",
 };
 
 export const DEFAULT_TEMPLATE_ID = TEMPLATE_IDS.EDITORIAL_DARK;
@@ -25,16 +26,27 @@ export const PORTFOLIO_TEMPLATES = [
     },
   },
   {
-    id: TEMPLATE_IDS.MIDNIGHT_STUDIO,
-    name: "Midnight Studio",
+    id: TEMPLATE_IDS.CINEMA_CRIMSON,
+    name: "Cinema Crimson",
     description:
-      "Cinematic deep navy-blue gradient, crimson portrait frame, icy sky-blue pill tabs, and sleek dark showcase.",
+      "Vintage crimson & charcoal aesthetic with Cinzel serif display typography, filmstrip gallery, and torn parchment cards.",
     badge: "New",
     preview: {
-      bg: "#051424",
-      card: "#0a2239",
-      accent: "#7dd3fc",
-      crimson: "#9f1239",
+      bg: "#121212",
+      card: "#861313",
+      accent: "#f3ede4",
+    },
+  },
+  {
+    id: TEMPLATE_IDS.SWISS_EDITORIAL,
+    name: "Swiss Editorial",
+    description:
+      "High-contrast warm cream cards, bold black typography, and vermilion red modular grid inspired by print magazines.",
+    badge: "Editorial",
+    preview: {
+      bg: "#141414",
+      card: "#f5efe4",
+      accent: "#d93025",
     },
   },
 ];

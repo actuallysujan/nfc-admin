@@ -1,11 +1,5 @@
-import { Briefcase, GraduationCap, Wrench } from "lucide-react";
+import { Briefcase, GraduationCap } from "lucide-react";
 import { AmberSquiggle } from "@/features/portfolio/components/PortfolioDecorations";
-
-const DEFAULT_TOOLS = [
-  { code: "Ps", label: "Photoshop", bg: "bg-sky-950 text-sky-300" },
-  { code: "Ai", label: "Illustrator", bg: "bg-amber-950 text-amber-300" },
-  { code: "Pr", label: "Premiere", bg: "bg-indigo-950 text-indigo-300" },
-];
 
 function formatDateRange(startDate, endDate, isCurrent) {
   const formatYear = (value) => {
@@ -32,9 +26,9 @@ export function PortfolioSkillsAndCareer({ profile }) {
   return (
     <section
       id="skills"
-      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 md:py-24"
+      className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
     >
-      <div className="mb-8 text-center sm:mb-10">
+      <div className="mb-6 text-center sm:mb-8">
         <div className="relative inline-block">
           <h2 className="portfolio-display text-4xl text-white sm:text-7xl">
             SKILLS &amp; EXPERIENCE
@@ -153,25 +147,6 @@ export function PortfolioSkillsAndCareer({ profile }) {
                   Academic background and certifications will appear here once added to your profile.
                 </p>
               )}
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-zinc-300 pb-2.5">
-                <Wrench className="h-4 w-4 text-zinc-900" />
-                <h4 className="text-lg font-bold text-zinc-900">Softwares &amp; Tools</h4>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {DEFAULT_TOOLS.map((tool) => (
-                  <div
-                    key={tool.code}
-                    className={`flex h-14 w-14 flex-col items-center justify-center rounded-xl font-bold shadow-md ${tool.bg}`}
-                    title={tool.label}
-                  >
-                    <span className="text-lg leading-none">{tool.code}</span>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         </div>

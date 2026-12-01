@@ -1,6 +1,6 @@
 "use client";
 
-import { FileDown, Quote, Sparkles } from "lucide-react";
+import { FileDown, FileText, Quote, Sparkles } from "lucide-react";
 
 function SkillGroup({ title, items = [], isMidnight }) {
   if (!Array.isArray(items) || items.length === 0) return null;
@@ -45,13 +45,13 @@ export function PortfolioWorkflowAndExtras({ extras, variant = "editorial" }) {
     skills.tools?.length > 0;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
       {/* GROUPED SKILLS (NO PERCENTAGE BARS) */}
       {hasSkills && (
         <section>
           <div className="mb-6 text-center">
             <h2 className="portfolio-display text-3xl text-white sm:text-5xl">
-              SKILLS &amp; STACK
+              SKILLS &amp; TECHSTACK
             </h2>
           </div>
           <div className="grid gap-4 md:grid-cols-3">
@@ -137,7 +137,21 @@ export function PortfolioWorkflowAndExtras({ extras, variant = "editorial" }) {
               </div>
             </div>
           ) : (
-            <div />
+            <div className="flex items-center gap-3">
+              <FileText
+                className={`h-5 w-5 shrink-0 ${
+                  isMidnight ? "text-sky-300" : "text-amber-400"
+                }`}
+              />
+              <div>
+                <p className="portfolio-display text-2xl tracking-wide text-white sm:text-3xl">
+                  MY RESUME
+                </p>
+                <p className="text-xs text-zinc-400">
+                  View or download my latest CV in PDF format.
+                </p>
+              </div>
+            </div>
           )}
 
           {extras?.resumeUrl && (

@@ -13,7 +13,8 @@ import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter
 import { PortfolioProjectsSection } from "@/features/portfolio/components/sections/PortfolioProjectsSection";
 import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
 import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
-import { MidnightStudioTemplate } from "@/features/portfolio/components/templates/MidnightStudioTemplate";
+import { CinemaCrimsonTemplate } from "@/features/portfolio/components/templates/CinemaCrimsonTemplate";
+import { SwissEditorialTemplate } from "@/features/portfolio/components/templates/SwissEditorialTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
 import "@/features/portfolio/styles/portfolio.css";
@@ -84,9 +85,19 @@ export function PublicPortfolioScreen({ userId, templateParam = "" }) {
     />
   );
 
-  if (activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO) {
+  if (activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON) {
     return (
-      <MidnightStudioTemplate
+      <CinemaCrimsonTemplate
+        profile={profile}
+        extras={extras}
+        navbar={navbar}
+      />
+    );
+  }
+
+  if (activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL) {
+    return (
+      <SwissEditorialTemplate
         profile={profile}
         extras={extras}
         navbar={navbar}

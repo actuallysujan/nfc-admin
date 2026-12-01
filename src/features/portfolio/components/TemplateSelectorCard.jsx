@@ -9,37 +9,43 @@ import {
 } from "@/features/portfolio/templates/template.constants";
 
 function TemplateMiniPreview({ template }) {
-  const isMidnight = template.id === TEMPLATE_IDS.MIDNIGHT_STUDIO;
-
-  if (isMidnight) {
+  if (template.id === TEMPLATE_IDS.CINEMA_CRIMSON) {
     return (
-      <div
-        className="mb-3 overflow-hidden rounded-xl border border-sky-400/20 p-2.5"
-        style={{
-          background:
-            "radial-gradient(circle at 75% 20%, #0c2d48 0%, #051424 55%, #030912 100%)",
-        }}
-      >
-        <div className="mb-2 flex items-center justify-between">
-          <span className="h-2.5 w-2.5 rounded bg-sky-300/30" />
-          <div className="flex gap-1">
-            <span className="h-1.5 w-6 rounded-full bg-[#bae6fd]" />
-            <span className="h-1.5 w-6 rounded-full bg-sky-200/20" />
-          </div>
-        </div>
-        <div className="mb-2 flex items-center gap-2">
-          <div className="h-8 w-10 rounded-r-full bg-[#9f1239] p-1 flex justify-end items-center">
-            <span className="h-6 w-6 rounded-full bg-[#051424] border border-white/25" />
-          </div>
-          <div className="space-y-1">
-            <div className="h-2.5 w-16 rounded bg-slate-100" />
-            <div className="h-1 w-10 rounded bg-sky-200/70" />
+      <div className="mb-3 overflow-hidden rounded-xl border border-red-900/40 bg-[#121212] p-2">
+        <div className="mb-1.5 rounded bg-gradient-to-br from-[#8d1414] to-[#560b0b] p-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <div className="h-2.5 w-16 rounded-xs bg-[#f3ede4]" />
+              <div className="h-1.5 w-10 rounded-xs bg-black/70" />
+            </div>
+            <div className="h-7 w-8 rounded border-2 border-zinc-900 bg-black/60" />
           </div>
         </div>
         <div className="grid grid-cols-3 gap-1">
-          <div className="h-4 rounded bg-sky-950/80 border border-sky-300/20" />
-          <div className="h-4 rounded bg-sky-950/80 border border-sky-300/20" />
-          <div className="h-4 rounded bg-sky-950/80 border border-sky-300/20" />
+          <div className="h-4 bg-[#f3ede4]" />
+          <div className="h-4 bg-[#f3ede4]" />
+          <div className="h-4 bg-[#f3ede4]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (template.id === TEMPLATE_IDS.SWISS_EDITORIAL) {
+    return (
+      <div className="mb-3 overflow-hidden rounded-xl border border-white/15 bg-[#141414] p-2">
+        <div className="mb-1.5 grid grid-cols-12 gap-1.5">
+          <div className="col-span-7 bg-[#f5efe4] p-1.5">
+            <div className="h-2 w-12 bg-[#111111]" />
+            <div className="mt-1 h-1.5 w-8 bg-[#d93025]" />
+          </div>
+          <div className="col-span-5 bg-[#d93025] p-1.5">
+            <div className="h-1 w-6 bg-[#111111]" />
+            <div className="mt-1 h-1 w-8 bg-[#111111]" />
+          </div>
+        </div>
+        <div className="grid grid-cols-12 gap-1.5">
+          <div className="col-span-5 h-5 bg-[#f5efe4]" />
+          <div className="col-span-7 h-5 border border-white/20 bg-[#111111]" />
         </div>
       </div>
     );
@@ -64,7 +70,8 @@ function TemplateMiniPreview({ template }) {
 }
 
 export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
-  const isMidnightActive = activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO;
+  const isCrimsonActive = activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isSwissActive = activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   const handleSelect = (template) => {
     if (template.id === activeTemplate) return;
@@ -76,9 +83,11 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
   return (
     <div
       className={`rounded-2xl border p-6 transition-colors ${
-        isMidnightActive
-          ? "border-sky-400/20 bg-[#051424]/90"
-          : "border-white/10 bg-zinc-900/80"
+        isCrimsonActive
+          ? "border-red-900/50 bg-[#230909]/85"
+          : isSwissActive
+            ? "border-[#d93025]/40 bg-[#1a1a1a]"
+            : "border-white/10 bg-zinc-900/80"
       }`}
     >
       <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -86,7 +95,11 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
           <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
             <LayoutTemplate
               className={`h-5 w-5 ${
-                isMidnightActive ? "text-sky-300" : "text-amber-400"
+                isCrimsonActive
+                  ? "text-red-400"
+                  : isSwissActive
+                    ? "text-[#d93025]"
+                    : "text-amber-400"
               }`}
             />
             Portfolio &amp; Website Theme
@@ -97,15 +110,19 @@ export function TemplateSelectorCard({ userId, activeTemplate, onChange }) {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         {PORTFOLIO_TEMPLATES.map((template) => {
           const isSelected = activeTemplate === template.id;
-          const selectedRing = isMidnightActive
-            ? "border-sky-300 bg-sky-400/10 ring-1 ring-sky-300/40"
-            : "border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/40";
-          const selectedPill = isMidnightActive
-            ? "bg-[#bae6fd] text-[#041222]"
-            : "bg-amber-500 text-zinc-950";
+          const selectedRing = isCrimsonActive
+            ? "border-red-500 bg-[#861313]/25 ring-1 ring-red-500/40"
+            : isSwissActive
+              ? "border-[#d93025] bg-[#d93025]/10 ring-1 ring-[#d93025]/40"
+              : "border-amber-400 bg-amber-500/10 ring-1 ring-amber-400/40";
+          const selectedPill = isCrimsonActive
+            ? "bg-[#f3ede4] text-[#141414]"
+            : isSwissActive
+              ? "bg-[#d93025] text-white"
+              : "bg-amber-500 text-zinc-950";
 
           return (
             <button

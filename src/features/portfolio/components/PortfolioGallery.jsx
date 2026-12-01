@@ -26,9 +26,9 @@ export function PortfolioGallery({ profile }) {
   return (
     <section
       id="showcase"
-      className="relative mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-24"
+      className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
     >
-      <div className="mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div className="relative">
           <h2 className="portfolio-display text-5xl text-white sm:text-7xl">
             FEATURED WORK

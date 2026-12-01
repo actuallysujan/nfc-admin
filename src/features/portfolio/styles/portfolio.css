@@ -145,3 +145,50 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(8px);
 }
+
+.portfolio-gothic {
+  font-family: var(--font-portfolio-gothic), Georgia, "Times New Roman", serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cinema-ripped-tag {
+  clip-path: polygon(
+    2% 4px,
+    98% 0%,
+    100% 35%,
+    97% 70%,
+    99% 100%,
+    1% 96%,
+    0% 60%,
+    3% 28%
+  );
+}
+
+.cinema-parchment {
+  background-color: #f3ede4;
+  color: #18181b;
+  clip-path: polygon(
+    0% 6px,
+    6% 0%,
+    13% 5px,
+    22% 1px,
+    31% 6px,
+    42% 0%,
+    54% 5px,
+    66% 1px,
+    78% 6px,
+    89% 0%,
+    100% 5px,
+    100% calc(100% - 6px),
+    91% 100%,
+    80% calc(100% - 5px),
+    68% 100%,
+    55% calc(100% - 4px),
+    43% 100%,
+    30% calc(100% - 6px),
+    18% 100%,
+    8% calc(100% - 4px),
+    0% 100%
+  );
+}

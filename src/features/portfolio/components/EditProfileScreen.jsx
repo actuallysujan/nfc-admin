@@ -155,7 +155,8 @@ export function EditProfileScreen() {
     router.replace("/login");
   };
 
-  const isMidnight = activeTemplate === TEMPLATE_IDS.MIDNIGHT_STUDIO;
+  const isCrimson = activeTemplate === TEMPLATE_IDS.CINEMA_CRIMSON;
+  const isSwiss = activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
 
   if (isLoading) {
     return (
@@ -170,12 +171,18 @@ export function EditProfileScreen() {
 
   return (
     <div
-      className={isMidnight ? "min-h-screen text-slate-100" : "portfolio-canvas"}
+      className={
+        isCrimson
+          ? "min-h-screen bg-[#121212] text-[#f3ede4]"
+          : isSwiss
+            ? "min-h-screen bg-[#141414] text-[#f5efe4]"
+            : "portfolio-canvas"
+      }
       style={
-        isMidnight
+        isCrimson
           ? {
               background:
-                "radial-gradient(circle at 75% 15%, #0c2d48 0%, #061626 42%, #030912 100%)",
+                "radial-gradient(circle at 75% 15%, #5c0b0b 0%, #260606 42%, #121212 100%)",
             }
           : undefined
       }
@@ -184,16 +191,22 @@ export function EditProfileScreen() {
         {/* Top Bar */}
         <header
           className={`sticky top-0 z-40 border-b backdrop-blur-md transition-colors ${
-            isMidnight
-              ? "border-sky-400/15 bg-[#040e1a]/85"
-              : "border-white/10 bg-[#09090b]/85"
+            isCrimson
+              ? "border-red-900/50 bg-[#1a0707]/90"
+              : isSwiss
+                ? "border-[#d93025]/40 bg-[#141414]/95"
+                : "border-white/10 bg-[#09090b]/85"
           }`}
         >
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <Link
               href="/profile"
               className={`inline-flex items-center gap-2 text-sm font-medium text-zinc-200 transition-colors ${
-                isMidnight ? "hover:text-sky-300" : "hover:text-amber-400"
+                isCrimson
+                  ? "hover:text-red-300"
+                  : isSwiss
+                    ? "hover:text-[#d93025]"
+                    : "hover:text-amber-400"
               }`}
             >
               <ArrowLeft className="h-4 w-4" />
@@ -216,14 +229,20 @@ export function EditProfileScreen() {
         <div className="mx-auto max-w-5xl space-y-8 px-4 pt-10 sm:px-6">
           {/* Page Title */}
           <div>
-            <h1 className="portfolio-display text-4xl text-white sm:text-6xl">
+            <h1
+              className={`text-4xl text-white sm:text-6xl ${
+                isCrimson ? "portfolio-gothic font-bold" : "portfolio-display"
+              }`}
+            >
               UPDATE PROFILE
             </h1>
             <p
               className={`-mt-2 text-2xl font-bold sm:-mt-3 sm:text-3xl ${
-                isMidnight
-                  ? "tracking-wider text-sky-300 uppercase"
-                  : "portfolio-script"
+                isCrimson
+                  ? "portfolio-gothic text-red-400"
+                  : isSwiss
+                    ? "uppercase tracking-wider text-[#d93025]"
+                    : "portfolio-script"
               }`}
             >
               Personalize Your Portfolio
@@ -583,9 +602,11 @@ export function EditProfileScreen() {
                 size="lg"
                 disabled={isSavingProfile}
                 className={`h-11 px-8 font-bold ${
-                  isMidnight
-                    ? "bg-[#bae6fd] text-[#041222] hover:bg-sky-200"
-                    : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
+                  isCrimson
+                    ? "bg-[#f3ede4] text-[#141414] hover:bg-white"
+                    : isSwiss
+                      ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
+                      : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
                 }`}
               >
                 {isSavingProfile ? (
@@ -623,11 +644,11 @@ export function EditProfileScreen() {
             onDeleteResume={deleteResume}
             isUploadingResume={isUploadingResume}
             isDeletingResume={isDeletingResume}
-            isMidnight={isMidnight}
+            isMidnight={false}
           />
 
           {/* Contact Messages Inbox */}
-          <MessagesInboxCard isMidnight={isMidnight} />
+          <MessagesInboxCard isMidnight={false} />
         </div>
       </div>
     </div>

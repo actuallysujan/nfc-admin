@@ -1,4 +1,4 @@
-import { Anton, Caveat } from "next/font/google";
+import { Anton, Caveat, Cinzel } from "next/font/google";
 import { API_BASE_URL } from "@/config/env";
 import { resolveMediaUrl } from "@/api/auth.api";
 
@@ -12,6 +12,12 @@ const portfolioScript = Caveat({
   weight: ["600", "700"],
   subsets: ["latin"],
   variable: "--font-portfolio-script",
+});
+
+const portfolioGothic = Cinzel({
+  weight: ["600", "700", "800"],
+  subsets: ["latin"],
+  variable: "--font-portfolio-gothic",
 });
 
 export async function generateMetadata({ params }) {
@@ -71,7 +77,9 @@ export async function generateMetadata({ params }) {
  */
 export default function PublicProfileLayout({ children }) {
   return (
-    <div className={`${portfolioDisplay.variable} ${portfolioScript.variable}`}>
+    <div
+      className={`${portfolioDisplay.variable} ${portfolioScript.variable} ${portfolioGothic.variable}`}
+    >
       {children}
     </div>
   );

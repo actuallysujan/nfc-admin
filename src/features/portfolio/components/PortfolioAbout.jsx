@@ -25,9 +25,9 @@ export function PortfolioAbout({ profile, extras }) {
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20 md:py-24"
+      className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
     >
-      <div className="mb-10 flex items-center justify-between text-xs font-medium text-amber-400">
+      <div className="mb-6 flex items-center justify-between text-xs font-medium text-amber-400">
         <span>{fullName}</span>
         <span className="text-zinc-400">Portfolio</span>
       </div>
@@ -66,10 +66,16 @@ export function PortfolioAbout({ profile, extras }) {
             )}
 
             {profile?.permanentAddress && (
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-200">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(profile.permanentAddress)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open in Google Maps"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-400/50 hover:text-amber-300"
+              >
                 <MapPin className="h-3.5 w-3.5 text-amber-400" />
                 <span>{profile.permanentAddress}</span>
-              </div>
+              </a>
             )}
 
             {extras?.availability && (

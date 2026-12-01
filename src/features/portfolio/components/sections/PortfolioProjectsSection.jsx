@@ -31,9 +31,9 @@ export function PortfolioProjectsSection({ projects = [], variant = "editorial" 
   return (
     <section
       id="projects"
-      className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
+      className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12"
     >
-      <div className="mb-8 text-center">
+      <div className="mb-6 text-center">
         <h2 className="portfolio-display text-4xl text-white sm:text-6xl">
           FEATURED PROJECTS
         </h2>

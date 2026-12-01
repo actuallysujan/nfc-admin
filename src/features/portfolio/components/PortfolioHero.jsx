@@ -23,7 +23,7 @@ const FLOATING_BADGES = [
   {
     code: "Id",
     className:
-      "right-[14%] bottom-14 hidden rotate-12 bg-rose-950/90 text-rose-400 md:inline-flex",
+      "right-[12%] bottom-20 hidden rotate-12 bg-rose-950/90 text-rose-400 md:inline-flex",
   },
 ];
 
@@ -41,7 +41,7 @@ export function PortfolioHero({ profile, extras }) {
   return (
     <section
       id="top"
-      className="relative mx-auto flex min-h-[72vh] max-w-6xl flex-col justify-between px-4 pb-16 pt-12 sm:px-6 md:pt-16"
+      className="relative mx-auto flex max-w-6xl flex-col justify-between px-4 pb-8 pt-8 sm:px-6 sm:pb-12 sm:pt-12"
     >
       {/* Top micro metadata row */}
       <div className="flex items-center justify-between text-xs font-medium tracking-wider text-zinc-400">
@@ -67,7 +67,7 @@ export function PortfolioHero({ profile, extras }) {
       <AmberSquiggle className="pointer-events-none absolute right-[8%] top-[56%] hidden h-7 w-14 -rotate-6 opacity-90 sm:block" />
 
       {/* Center hero typography */}
-      <div className="relative my-auto flex flex-col items-center py-8 text-center sm:py-12">
+      <div className="relative my-auto flex flex-col items-center py-6 text-center sm:py-10">
         <div className="relative inline-block max-w-full">
           <h1 className="portfolio-display select-none text-[3.35rem] leading-none text-white sm:text-[7.5rem] md:text-[9.5rem] lg:text-[11rem]">
             PORTFOLIO
