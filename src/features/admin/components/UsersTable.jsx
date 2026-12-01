@@ -56,11 +56,11 @@ export function UsersTable({
   }, [users, search, roleFilter]);
 
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card className="border-slate-200 bg-white shadow-sm">
       <CardHeader>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <CardTitle>All Accounts ({filteredUsers.length})</CardTitle>
+            <CardTitle className="text-[#07131F]">All Accounts ({filteredUsers.length})</CardTitle>
             <p className="mt-1 text-sm text-slate-500">
               Live directory of registered users, admins, and NFC portfolio holders
             </p>
@@ -71,7 +71,7 @@ export function UsersTable({
               aria-label="Filter by role"
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-slate-400"
+              className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#07131F]"
             >
               <option value="ALL">All Roles</option>
               <option value="USER">USER</option>
@@ -80,10 +80,10 @@ export function UsersTable({
             </select>
 
             <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#07131F]/50" />
               <Input
                 placeholder="Search name, email, role..."
-                className="pl-9"
+                className="border-slate-200 bg-slate-50/40 pl-9 focus-visible:border-[#07131F] focus-visible:ring-[#07131F]/20"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -116,11 +116,11 @@ export function UsersTable({
                 return (
                   <tr
                     key={item.userId}
-                    className="border-b last:border-0 hover:bg-slate-50/70"
+                    className="border-b border-slate-100 last:border-0 hover:bg-[#07131F]/[0.03]"
                   >
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-200 text-xs font-semibold text-slate-700">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#07131F]/10 text-xs font-semibold text-[#07131F]">
                           {item.profileImage ? (
                             <img
                               src={item.profileImage}

@@ -20,7 +20,7 @@ export function DashboardStats({ users = [] }) {
       value: totalUsers,
       subtitle: `${cardHolders} standard user${cardHolders === 1 ? "" : "s"}`,
       icon: Users,
-      accent: "bg-blue-50 text-blue-600",
+      accent: "bg-[#07131F]/10 text-[#07131F]",
     },
     {
       title: "Active Accounts",
@@ -34,14 +34,14 @@ export function DashboardStats({ users = [] }) {
       value: users.filter((u) => u.isActive && u.role === "USER").length,
       subtitle: "Active public NFC profiles",
       icon: CreditCard,
-      accent: "bg-amber-50 text-amber-600",
+      accent: "bg-[#07131F]/10 text-[#07131F]",
     },
     {
       title: "Admin Team",
       value: adminCount,
       subtitle: "Super Admins & Admins",
       icon: ShieldCheck,
-      accent: "bg-slate-100 text-slate-700",
+      accent: "bg-slate-100 text-[#07131F]",
     },
   ];
 
@@ -50,7 +50,7 @@ export function DashboardStats({ users = [] }) {
       {cards.map((stat) => {
         const Icon = stat.icon;
         return (
-          <Card key={stat.title} className="border-slate-200 shadow-sm">
+          <Card key={stat.title} className="border-slate-200 bg-white shadow-sm">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-slate-500">
@@ -61,7 +61,7 @@ export function DashboardStats({ users = [] }) {
                 </div>
               </div>
 
-              <h2 className="mt-4 text-3xl font-bold text-slate-900">
+              <h2 className="mt-4 text-3xl font-bold text-[#07131F]">
                 {stat.value}
               </h2>
 

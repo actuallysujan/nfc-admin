@@ -45,9 +45,9 @@ export function UserGrowthChart({ users = [] }) {
   const chartData = useMemo(() => buildMonthlyRegistrations(users), [users]);
 
   return (
-    <Card className="border-slate-200 shadow-sm lg:col-span-2">
+    <Card className="border-slate-200 bg-white shadow-sm lg:col-span-2">
       <CardHeader>
-        <CardTitle>User Registrations</CardTitle>
+        <CardTitle className="text-[#07131F]">User Registrations</CardTitle>
         <p className="text-sm text-slate-500">
           Monthly account signups from live database records
         </p>
@@ -64,12 +64,12 @@ export function UserGrowthChart({ users = [] }) {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="userGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#07131F" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#07131F" stopOpacity={0} />
                   </linearGradient>
                 </defs>
 
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
                 <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
@@ -78,7 +78,7 @@ export function UserGrowthChart({ users = [] }) {
                   type="monotone"
                   dataKey="users"
                   name="Users"
-                  stroke="#2563eb"
+                  stroke="#07131F"
                   strokeWidth={2.5}
                   fill="url(#userGradient)"
                 />

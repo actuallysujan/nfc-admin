@@ -41,9 +41,9 @@ export function LoginForm() {
 
   if (isCheckingSession) {
     return (
-      <Card className="w-full max-w-md border-slate-200/80 shadow-xl shadow-slate-200/50">
-        <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-slate-600">
-          <Loader2 className="h-6 w-6 animate-spin text-slate-900" />
+      <Card className="w-full max-w-md border-slate-200/90 bg-white/95 shadow-xl shadow-[#07131F]/10">
+        <CardContent className="flex flex-col items-center justify-center gap-3 py-16 text-[#07131F]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#07131F]" />
           <p className="text-sm font-medium">Checking session...</p>
         </CardContent>
       </Card>
@@ -51,14 +51,14 @@ export function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md border-slate-200/80 bg-white/95 shadow-xl shadow-slate-200/60 backdrop-blur">
+    <Card className="w-full max-w-md border-slate-200/90 bg-white/95 shadow-xl shadow-[#07131F]/10 backdrop-blur">
       <CardHeader className="space-y-3 pb-2">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#07131F] text-white shadow-sm shadow-[#07131F]/25">
           <CreditCard className="h-5 w-5" />
         </div>
 
         <div className="space-y-1 pt-1">
-          <CardTitle className="text-2xl font-bold tracking-tight text-slate-900">
+          <CardTitle className="text-2xl font-bold tracking-tight text-[#07131F]">
             Sign In
           </CardTitle>
           <CardDescription className="text-sm text-slate-500">
@@ -84,7 +84,7 @@ export function LoginForm() {
               Email address
             </Label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#07131F]/60" />
               <Input
                 id="email"
                 type="email"
@@ -92,7 +92,7 @@ export function LoginForm() {
                 placeholder="you@company.com"
                 disabled={isSubmitting}
                 aria-invalid={Boolean(errors.email)}
-                className="h-10 pl-9"
+                className="h-10 border-slate-200 bg-slate-50/40 pl-9 focus-visible:border-[#07131F] focus-visible:ring-[#07131F]/20"
                 {...register("email", {
                   onChange: () => {
                     if (authError) clearError();
@@ -112,7 +112,7 @@ export function LoginForm() {
               Password
             </Label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#07131F]/60" />
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -120,7 +120,7 @@ export function LoginForm() {
                 placeholder="Enter your password"
                 disabled={isSubmitting}
                 aria-invalid={Boolean(errors.password)}
-                className="h-10 pl-9 pr-10"
+                className="h-10 border-slate-200 bg-slate-50/40 pl-9 pr-10 focus-visible:border-[#07131F] focus-visible:ring-[#07131F]/20"
                 {...register("password", {
                   onChange: () => {
                     if (authError) clearError();
@@ -152,7 +152,7 @@ export function LoginForm() {
             type="submit"
             size="lg"
             disabled={isSubmitting}
-            className="h-10 w-full gap-2 font-medium"
+            className="h-10 w-full gap-2 bg-[#07131F] font-semibold text-white shadow-sm shadow-[#07131F]/25 transition-colors hover:bg-[#0d2136]"
           >
             {isSubmitting ? (
               <>
