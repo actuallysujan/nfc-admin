@@ -82,10 +82,13 @@ export function EditProfileScreen() {
       experience: (profile?.experience || []).map((item) => ({
         company: item.company || "",
         position: item.position || "",
+        location: item.location || "",
+        type: item.type || "",
         startDate: toDateInputValue(item.startDate),
         endDate: toDateInputValue(item.endDate),
         isCurrent: Boolean(item.isCurrent),
         description: item.description || "",
+        tags: Array.isArray(item.tags) ? item.tags.join(", ") : "",
       })),
       education: (profile?.education || []).map((item) => ({
         institution: item.institution || "",
@@ -128,10 +131,16 @@ export function EditProfileScreen() {
     const cleanedExperience = values.experience.map((item) => ({
       company: item.company,
       position: item.position,
+      location: item.location || "",
+      type: item.type || "",
       startDate: item.startDate || undefined,
       endDate: item.isCurrent ? undefined : item.endDate || undefined,
       isCurrent: Boolean(item.isCurrent),
       description: item.description || "",
+      tags: (item.tags || "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
     }));
 
     const cleanedEducation = values.education.map((item) => ({
@@ -388,10 +397,13 @@ export function EditProfileScreen() {
                     appendExperience({
                       company: "",
                       position: "",
+                      location: "",
+                      type: "",
                       startDate: "",
                       endDate: "",
                       isCurrent: false,
                       description: "",
+                      tags: "",
                     })
                   }
                   className="border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100"
@@ -454,6 +466,16 @@ export function EditProfileScreen() {
                           )}
                         </div>
                         <Input
+                          placeholder="Location (e.g. Bengaluru, India)"
+                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                          {...register(`experience.${index}.location`)}
+                        />
+                        <Input
+                          placeholder="Type (e.g. Full-time, Remote)"
+                          className="h-9 border-slate-200 bg-white text-sm text-slate-900"
+                          {...register(`experience.${index}.type`)}
+                        />
+                        <Input
                           type="date"
                           className="h-9 border-slate-200 bg-white text-sm text-slate-900"
                           {...register(`experience.${index}.startDate`)}
@@ -463,6 +485,11 @@ export function EditProfileScreen() {
                           disabled={watch(`experience.${index}.isCurrent`)}
                           className="h-9 border-slate-200 bg-white text-sm text-slate-900 disabled:opacity-40"
                           {...register(`experience.${index}.endDate`)}
+                        />
+                        <Input
+                          placeholder="Tags (comma-separated, e.g. React, Next.js, Node.js)"
+                          className="h-9 border-slate-200 bg-white text-sm text-slate-900 sm:col-span-2"
+                          {...register(`experience.${index}.tags`)}
                         />
                       </div>
 

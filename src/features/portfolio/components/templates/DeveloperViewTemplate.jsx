@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { publicApi } from "@/api/public.api";
+import "@/features/portfolio/styles/portfolio.css";
 
 function formatDateRange(startDate, endDate, isCurrent) {
   const fmt = (val) => {
@@ -191,7 +192,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
   ].filter((g) => g.items.length > 0);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-slate-900">
+    <div className="dev-profile-root min-h-screen overflow-x-hidden bg-white text-slate-900">
       {navbar}
 
       <main className="mx-auto max-w-5xl space-y-6 px-3 py-6 sm:space-y-8 sm:px-6 sm:py-10">
@@ -240,30 +241,17 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                 </p>
               </div>
 
-              {valueStatement && (
-                <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-                  {valueStatement}
-                </p>
+              {nowLine && (
+                <div className="mt-1 rounded-xl border border-sky-200 bg-white/80 px-4 py-2.5">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-600">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Currently Building &amp; Learning
+                  </p>
+                  <p className="dev-paragraph mt-1 text-sm text-slate-700">
+                    {nowLine}
+                  </p>
+                </div>
               )}
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs text-slate-600">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3 py-1.5 font-semibold text-sky-700">
-                  <Briefcase className="h-3.5 w-3.5 text-sky-500" />
-                  Current Role: {currentRoleExpYears}{" "}
-                  {currentRoleExpYears === 1 ? "yr" : "yrs"}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3 py-1.5 font-semibold text-slate-700">
-                  <Code2 className="h-3.5 w-3.5 text-sky-500" />
-                  Total Experience: {totalExpYears}{" "}
-                  {totalExpYears === 1 ? "yr" : "yrs"}
-                </span>
-                {location && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-slate-600">
-                    <MapPin className="h-3.5 w-3.5 text-sky-500" />
-                    {location}
-                  </span>
-                )}
-              </div>
             </div>
           </div>
 
@@ -305,182 +293,233 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
           </div>
         </section>
 
-        {/* 2. BIO & FOCUS */}
-        {(bio || whatImGoodAt || nowLine) && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-slate-900">
+        {/* 2. ABOUT ME & PHOTO */}
+        {(bio || valueStatement || whatImGoodAt || profile?.profileImage) && (
+          <section>
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <UserRound className="h-5 w-5 text-sky-500" />
-              Developer Bio
+              About Me
             </h2>
-            {bio && (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                {bio}
-              </p>
-            )}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid items-start gap-6 md:grid-cols-12">
+                <div className="space-y-4 md:col-span-8">
+                  {bio && (
+                    <p className="dev-paragraph whitespace-pre-line text-sm leading-relaxed text-slate-600">
+                      {bio}
+                    </p>
+                  )}
 
-            {(whatImGoodAt || nowLine) && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {whatImGoodAt && (
-                  <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3.5">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
-                      Core Strength
-                    </p>
-                    <p className="mt-1 text-sm text-slate-800">{whatImGoodAt}</p>
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-1.5 font-semibold text-sky-700">
+                      <Briefcase className="h-3.5 w-3.5 text-sky-500" />
+                      Current Role: {currentRoleExpYears}{" "}
+                      {currentRoleExpYears === 1 ? "yr" : "yrs"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50/70 px-3 py-1.5 font-semibold text-slate-700">
+                      <Code2 className="h-3.5 w-3.5 text-sky-500" />
+                      Total Experience: {totalExpYears}{" "}
+                      {totalExpYears === 1 ? "yr" : "yrs"}
+                    </span>
+                    {location && (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-600">
+                        <MapPin className="h-3.5 w-3.5 text-sky-500" />
+                        {location}
+                      </span>
+                    )}
                   </div>
-                )}
-                {nowLine && (
-                  <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3.5">
-                    <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-sky-600">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Currently Building
-                    </p>
-                    <p className="mt-1 text-sm text-slate-800">{nowLine}</p>
+
+                  {(valueStatement || whatImGoodAt) && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {valueStatement && (
+                        <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3.5">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
+                            What I Bring
+                          </p>
+                          <p className="dev-paragraph mt-1 text-sm text-slate-800">
+                            {valueStatement}
+                          </p>
+                        </div>
+                      )}
+                      {whatImGoodAt && (
+                        <div className="rounded-xl border border-sky-100 bg-sky-50/70 p-3.5">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
+                            Core Strength
+                          </p>
+                          <p className="dev-paragraph mt-1 text-sm text-slate-800">
+                            {whatImGoodAt}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="md:col-span-4">
+                  <div className="overflow-hidden rounded-2xl border border-sky-200 bg-sky-50 shadow-sm">
+                    {profile?.profileImage ? (
+                      <img
+                        src={profile.profileImage}
+                        alt={fullName}
+                        className="aspect-square w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 text-sky-600">
+                        <UserRound className="h-12 w-12 text-sky-400" />
+                        <span className="text-xs font-semibold uppercase tracking-wider text-sky-500">
+                          Developer Photo
+                        </span>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
-            )}
+            </div>
           </section>
         )}
 
-        {/* 3. CURRENT ROLE & PREVIOUS COMPANIES */}
-        {(currentRoles.length > 0 || previousCompanies.length > 0) && (
-          <section
-            id="career"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-900">
-              <Building2 className="h-5 w-5 text-sky-500" />
-              Experience &amp; Companies
-            </h2>
+        {/* 3. CAREER TIMELINE */}
+        {experience.length > 0 && (
+          <section id="career" className="py-2">
+            <div className="mb-6 text-left">
+              <h2 className="dev-heading text-3xl font-bold uppercase tracking-tight text-slate-900 sm:text-4xl">
+                Career
+              </h2>
+              <p className="mt-2 text-xs font-bold uppercase tracking-[0.22em] text-sky-600">
+                Where I Work
+              </p>
+              <div className="mt-2 h-0.5 w-8 rounded-full bg-sky-400" />
+            </div>
 
-            <div className="space-y-6">
-              {currentRoles.length > 0 && (
-                <div>
-                  <p className="mb-3 text-xs font-bold uppercase tracking-wider text-sky-600">
-                    Current Role ({currentRoleExpYears}{" "}
-                    {currentRoleExpYears === 1 ? "yr" : "yrs"})
-                  </p>
-                  <div className="space-y-3">
-                    {currentRoles.map((exp, idx) => (
-                      <div
-                        key={exp._id || `curr-${idx}`}
-                        className="rounded-xl border border-sky-200 bg-sky-50/60 p-4"
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <div>
-                            <h3 className="text-base font-bold text-slate-900">
-                              {exp.role || exp.title || currentPosition}
+            <div className="relative pl-6 sm:pl-9">
+              {/* Vertical timeline line */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-4 left-2 top-3 w-0.5 bg-sky-200 sm:left-3"
+              />
+
+              <div className="space-y-6">
+                {experience.map((exp, idx) => {
+                  const roleTitle = exp.position || exp.role || exp.title;
+                  const headline = [roleTitle, exp.company]
+                    .filter(Boolean)
+                    .join(" - ");
+                  const metaLine = [exp.location, exp.type]
+                    .filter(Boolean)
+                    .join(" · ");
+                  const dateRange = formatDateRange(
+                    exp.startDate,
+                    exp.endDate,
+                    exp.isCurrent
+                  );
+                  const expTags = Array.isArray(exp.tags)
+                    ? exp.tags.filter(Boolean)
+                    : [];
+
+                  return (
+                    <div
+                      key={exp._id || `career-${idx}`}
+                      className="relative"
+                    >
+                      {/* Timeline node */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute -left-[22px] top-6 h-3 w-3 rounded-full border-2 border-white sm:-left-[30px] ${
+                          exp.isCurrent
+                            ? "bg-sky-500 ring-4 ring-sky-100"
+                            : "bg-sky-400 ring-4 ring-sky-50"
+                        }`}
+                      />
+
+                      <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm transition hover:border-sky-200 sm:p-7">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+                              {headline}
                             </h3>
-                            <p className="text-sm font-semibold text-sky-700">
-                              {exp.company}
-                            </p>
+                            {metaLine && (
+                              <p className="text-xs font-medium text-slate-500">
+                                {metaLine}
+                              </p>
+                            )}
                           </div>
-                          <span className="rounded-full bg-sky-500 px-2.5 py-0.5 text-xs font-semibold text-white">
-                            {formatDateRange(
-                              exp.startDate,
-                              exp.endDate,
-                              exp.isCurrent
-                            )}
-                          </span>
-                        </div>
-                        {exp.description && (
-                          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                            {exp.description}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
-              {previousCompanies.length > 0 && (
-                <div>
-                  <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Previous Companies
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {previousCompanies.map((exp, idx) => (
-                      <div
-                        key={exp._id || `prev-${idx}`}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <h3 className="text-sm font-bold text-slate-900">
-                            {exp.role || exp.title}
-                          </h3>
-                          <span className="text-xs font-medium text-slate-500">
-                            {formatDateRange(
-                              exp.startDate,
-                              exp.endDate,
-                              exp.isCurrent
-                            )}
-                          </span>
+                          {dateRange && (
+                            <span className="shrink-0 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700">
+                              {dateRange}
+                            </span>
+                          )}
                         </div>
-                        <p className="mt-0.5 text-xs font-semibold text-sky-600">
-                          {exp.company}
-                        </p>
+
                         {exp.description && (
-                          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                          <p className="dev-paragraph mt-3.5 whitespace-pre-line text-sm leading-relaxed text-slate-600">
                             {exp.description}
                           </p>
                         )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+
+                        {expTags.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {expTags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1 text-xs font-medium text-slate-600"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </article>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </section>
         )}
 
         {/* 4. SKILLS & TECH STACK */}
         {skillGroups.length > 0 && (
-          <section
-            id="skills"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+          <section id="skills">
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <Layers className="h-5 w-5 text-sky-500" />
               Skills &amp; Tech Stack
             </h2>
-            <div className="grid gap-4 sm:grid-cols-3">
-              {skillGroups.map((group) => (
-                <div
-                  key={group.label}
-                  className="rounded-xl border border-sky-100 bg-sky-50/40 p-4"
-                >
-                  <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-700">
-                    {group.label}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-md border border-sky-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
-                      >
-                        {skill}
-                      </span>
-                    ))}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-4 sm:grid-cols-3">
+                {skillGroups.map((group) => (
+                  <div
+                    key={group.label}
+                    className="rounded-xl border border-sky-100 bg-sky-50/40 p-4"
+                  >
+                    <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-sky-700">
+                      {group.label}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {group.items.map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-md border border-sky-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {/* 5. PROJECTS */}
         {projects.length > 0 && (
-          <section
-            id="projects"
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-          >
-            <h2 className="mb-5 flex items-center gap-2 text-lg font-bold text-slate-900">
+          <section id="projects">
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <FolderGit2 className="h-5 w-5 text-sky-500" />
               Projects I Built ({projects.length})
             </h2>
-
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-5 sm:grid-cols-2">
               {projects.map((proj, idx) => {
                 const tech = parseTechStack(proj.techStack);
                 return (
@@ -501,7 +540,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-base font-bold text-slate-900">
+                          <h3 className="text-base font-bold uppercase text-slate-900">
                             {proj.title}
                           </h3>
                           {proj.role && (
@@ -511,7 +550,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                           )}
                         </div>
                         {proj.summary && (
-                          <p className="text-xs leading-relaxed text-slate-600">
+                          <p className="dev-paragraph text-xs leading-relaxed text-slate-600">
                             {proj.summary}
                           </p>
                         )}
@@ -563,36 +602,39 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                   </article>
                 );
               })}
+              </div>
             </div>
           </section>
         )}
 
         {/* 6. HOW I WORK */}
         {howIWork.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+          <section>
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <Workflow className="h-5 w-5 text-sky-500" />
               How I Work
             </h2>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {howIWork.map((step, idx) => (
-                <div
-                  key={step._id || idx}
-                  className="rounded-xl border border-sky-100 bg-sky-50/50 p-4"
-                >
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sky-500 text-xs font-bold text-white">
-                    {step.stepNumber || idx + 1}
-                  </span>
-                  <h3 className="mt-2.5 text-sm font-bold text-slate-900">
-                    {step.title}
-                  </h3>
-                  {step.description && (
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {step.description}
-                    </p>
-                  )}
-                </div>
-              ))}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-3 sm:grid-cols-3">
+                {howIWork.map((step, idx) => (
+                  <div
+                    key={step._id || idx}
+                    className="rounded-xl border border-sky-100 bg-sky-50/50 p-4"
+                  >
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sky-500 text-xs font-bold text-white">
+                      {step.stepNumber || idx + 1}
+                    </span>
+                    <h3 className="mt-2.5 text-sm font-bold uppercase text-slate-900">
+                      {step.title}
+                    </h3>
+                    {step.description && (
+                      <p className="dev-paragraph mt-1 text-xs leading-relaxed text-slate-600">
+                        {step.description}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -601,93 +643,97 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
         {(articles.length > 0 || experiments.length > 0) && (
           <div className="grid gap-6 md:grid-cols-2">
             {articles.length > 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <section>
+                <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
                   <BookOpen className="h-5 w-5 text-sky-500" />
                   Articles &amp; Writing
                 </h2>
-                <div className="space-y-3">
-                  {articles.map((art, idx) => (
-                    <div
-                      key={art._id || idx}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-sm font-bold text-slate-900">
-                          {art.title}
-                        </h3>
-                        {art.url && (
-                          <a
-                            href={art.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-200"
-                          >
-                            Read
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="space-y-3">
+                    {articles.map((art, idx) => (
+                      <div
+                        key={art._id || idx}
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-bold uppercase text-slate-900">
+                            {art.title}
+                          </h3>
+                          {art.url && (
+                            <a
+                              href={art.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-200"
+                            >
+                              Read
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                        {(art.platform || art.publishedAt) && (
+                          <p className="mt-1 text-xs font-medium text-sky-600">
+                            {[art.platform, formatShortDate(art.publishedAt)]
+                              .filter(Boolean)
+                              .join(" • ")}
+                          </p>
+                        )}
+                        {art.summary && (
+                          <p className="dev-paragraph mt-1.5 text-xs leading-relaxed text-slate-600">
+                            {art.summary}
+                          </p>
                         )}
                       </div>
-                      {(art.platform || art.publishedAt) && (
-                        <p className="mt-1 text-xs font-medium text-sky-600">
-                          {[art.platform, formatShortDate(art.publishedAt)]
-                            .filter(Boolean)
-                            .join(" • ")}
-                        </p>
-                      )}
-                      {art.summary && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                          {art.summary}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </section>
             )}
 
             {experiments.length > 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+              <section>
+                <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
                   <FlaskConical className="h-5 w-5 text-sky-500" />
                   Experiments &amp; Labs
                 </h2>
-                <div className="space-y-3">
-                  {experiments.map((exp, idx) => (
-                    <div
-                      key={exp._id || idx}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-sm font-bold text-slate-900">
-                            {exp.title}
-                          </h3>
-                          {exp.tag && (
-                            <span className="mt-1 inline-block rounded bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
-                              {exp.tag}
-                            </span>
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="space-y-3">
+                    {experiments.map((exp, idx) => (
+                      <div
+                        key={exp._id || idx}
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-sm font-bold uppercase text-slate-900">
+                              {exp.title}
+                            </h3>
+                            {exp.tag && (
+                              <span className="mt-1 inline-block rounded bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+                                {exp.tag}
+                              </span>
+                            )}
+                          </div>
+                          {exp.url && (
+                            <a
+                              href={exp.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-200"
+                            >
+                              Open
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
                           )}
                         </div>
-                        {exp.url && (
-                          <a
-                            href={exp.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-200"
-                          >
-                            Open
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
+                        {exp.description && (
+                          <p className="dev-paragraph mt-1.5 text-xs leading-relaxed text-slate-600">
+                            {exp.description}
+                          </p>
                         )}
                       </div>
-                      {exp.description && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                          {exp.description}
-                        </p>
-                      )}
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </section>
             )}
@@ -696,76 +742,78 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
 
         {/* 8. EDUCATION */}
         {education.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+          <section>
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <GraduationCap className="h-5 w-5 text-sky-500" />
               Education &amp; Certifications
             </h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {education.map((edu, idx) => (
-                <div
-                  key={edu._id || `edu-${idx}`}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
-                >
-                  <h3 className="text-sm font-bold text-slate-900">
-                    {edu.degree || edu.course}
-                  </h3>
-                  <p className="mt-0.5 text-xs font-semibold text-sky-600">
-                    {edu.institution}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {formatDateRange(edu.startDate, edu.endDate, false)}
-                  </p>
-                </div>
-              ))}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {education.map((edu, idx) => (
+                  <div
+                    key={edu._id || `edu-${idx}`}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  >
+                    <h3 className="text-sm font-bold uppercase text-slate-900">
+                      {edu.degree || edu.course}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-sky-600">
+                      {edu.institution}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {formatDateRange(edu.startDate, edu.endDate, false)}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {/* 9. TESTIMONIALS */}
         {testimonials.length > 0 && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+          <section>
+            <h2 className="dev-heading mb-4 flex items-center gap-2 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
               <Quote className="h-5 w-5 text-sky-500" />
               Recommendations
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {testimonials.map((t, idx) => (
-                <blockquote
-                  key={t._id || idx}
-                  className="rounded-xl border border-sky-100 bg-sky-50/40 p-4"
-                >
-                  <p className="text-sm italic leading-relaxed text-slate-700">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-3 text-xs font-semibold text-slate-900">
-                    {t.name}
-                    {(t.role || t.company) && (
-                      <span className="font-normal text-sky-600">
-                        {" "}
-                        • {[t.role, t.company].filter(Boolean).join(", ")}
-                      </span>
-                    )}
-                  </footer>
-                </blockquote>
-              ))}
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {testimonials.map((t, idx) => (
+                  <blockquote
+                    key={t._id || idx}
+                    className="rounded-xl border border-sky-100 bg-sky-50/40 p-4"
+                  >
+                    <p className="dev-paragraph text-sm italic leading-relaxed text-slate-700">
+                      &ldquo;{t.quote}&rdquo;
+                    </p>
+                    <footer className="mt-3 text-xs font-semibold text-slate-900">
+                      {t.name}
+                      {(t.role || t.company) && (
+                        <span className="font-normal text-sky-600">
+                          {" "}
+                          • {[t.role, t.company].filter(Boolean).join(", ")}
+                        </span>
+                      )}
+                    </footer>
+                  </blockquote>
+                ))}
+              </div>
             </div>
           </section>
         )}
 
         {/* 10. CONTACT & DEVELOPER PROFILES */}
-        <section
-          id="dev-contact"
-          className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 shadow-sm sm:p-8"
-        >
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-slate-900">
-                Connect &amp; Hire
-              </h2>
-              <p className="text-sm text-slate-600">
-                Reach out directly or inspect code, experience, and developer profiles.
-              </p>
+        <section id="dev-contact">
+          <h2 className="dev-heading mb-4 text-2xl font-bold uppercase text-slate-900 sm:text-3xl">
+            Connect &amp; Hire
+          </h2>
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/50 p-6 shadow-sm sm:p-8">
+            <div className="grid gap-8 md:grid-cols-2">
+              <div className="space-y-4">
+                <p className="dev-paragraph text-sm text-slate-600">
+                  Reach out directly or inspect code, experience, and developer profiles.
+                </p>
 
               <div className="space-y-2.5 text-sm">
                 {email && (
@@ -871,6 +919,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                 {isSending ? "Sending..." : "Send Message"}
               </button>
             </form>
+            </div>
           </div>
         </section>
       </main>
@@ -894,7 +943,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
               <X className="h-4 w-4" />
             </button>
 
-            <h3 className="pr-8 text-2xl font-bold text-slate-900">
+            <h3 className="pr-8 text-2xl font-bold uppercase text-slate-900">
               {activeProject.title}
             </h3>
             {activeProject.role && (
@@ -910,7 +959,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
               />
             )}
             {activeProject.summary && (
-              <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              <p className="dev-paragraph mt-4 text-sm leading-relaxed text-slate-600">
                 {activeProject.summary}
               </p>
             )}
@@ -920,7 +969,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                   <p className="text-xs font-bold uppercase text-sky-600">
                     Problem
                   </p>
-                  <p className="mt-1 text-slate-700">{activeProject.problem}</p>
+                  <p className="dev-paragraph mt-1 text-slate-700">{activeProject.problem}</p>
                 </div>
               )}
               {activeProject.challenge && (
@@ -928,7 +977,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                   <p className="text-xs font-bold uppercase text-sky-600">
                     Challenge
                   </p>
-                  <p className="mt-1 text-slate-700">
+                  <p className="dev-paragraph mt-1 text-slate-700">
                     {activeProject.challenge}
                   </p>
                 </div>
@@ -938,7 +987,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                   <p className="text-xs font-bold uppercase text-sky-700">
                     Outcome
                   </p>
-                  <p className="mt-1 text-slate-800">{activeProject.outcome}</p>
+                  <p className="dev-paragraph mt-1 text-slate-800">{activeProject.outcome}</p>
                 </div>
               )}
             </div>

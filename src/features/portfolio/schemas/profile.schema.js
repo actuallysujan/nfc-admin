@@ -3,10 +3,13 @@ import { z } from "zod";
 const experienceItemSchema = z.object({
   company: z.string().trim().min(1, "Company is required"),
   position: z.string().trim().min(1, "Position is required"),
+  location: z.string().trim().optional().default(""),
+  type: z.string().trim().optional().default(""),
   startDate: z.string().optional().default(""),
   endDate: z.string().optional().default(""),
   isCurrent: z.boolean().optional().default(false),
   description: z.string().trim().optional().default(""),
+  tags: z.string().trim().optional().default(""),
 });
 
 const educationItemSchema = z.object({
