@@ -2,7 +2,7 @@
  * Public profile API — fetches public user data via BFF and submits contact form directly.
  */
 import { normalizeAuthUser } from "@/api/auth.api";
-import { API_BASE_URL } from "@/config/env";
+import { CLIENT_API_BASE_URL } from "@/config/env";
 import { API_ENDPOINTS } from "@/api/endpoints";
 
 export const publicApi = {
@@ -22,7 +22,7 @@ export const publicApi = {
 
   submitContactMessage: async (userId, { name, email, message }) => {
     const res = await fetch(
-      `${API_BASE_URL}${API_ENDPOINTS.PUBLIC.USER_CONTACT(userId)}`,
+      `${CLIENT_API_BASE_URL}${API_ENDPOINTS.PUBLIC.USER_CONTACT(userId)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

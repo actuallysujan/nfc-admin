@@ -1,12 +1,12 @@
 import axios from "axios";
 import { clearAuthStorage, getStoredToken } from "@/store/auth.storage";
 import { API_ENDPOINTS } from "@/api/endpoints";
-import { API_BASE_URL } from "@/config/env";
+import { CLIENT_API_BASE_URL } from "@/config/env";
 
 export const AUTH_UNAUTHORIZED_EVENT = "auth:unauthorized";
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: CLIENT_API_BASE_URL,
   timeout: 60000, // 60 seconds (accommodates Render free tier cold-start wake-up)
   headers: {
     "Content-Type": "application/json",

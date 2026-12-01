@@ -1,13 +1,13 @@
 /**
- * Environment configuration helper with automatic fallbacks and URL normalization.
+ * Environment configuration helper with automatic fallbacks, URL normalization,
+ * and same-origin browser proxy support to prevent CORS preflight (403) errors.
  */
 
-const DEFAULT_API_URL = "https://nfc-smart-business-card-backend.onrender.com/api/v1";
+const DEFAULT_API_URL =
+  "https://nfc-smart-business-card-backend.onrender.com/api/v1";
 
 /**
- * Returns the sanitized backend API base URL.
- * Automatically adds /api/v1 if omitted in deployment environment variables,
- * strips trailing slashes, and falls back to the live Render backend if undefined.
+ * Returns the full backend API URL (used on the server and for media URLs).
  */
 export function getApiBaseUrl() {
   const envUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
@@ -18,7 +18,6 @@ export function getApiBaseUrl() {
 
   const sanitized = envUrl.replace(/\/+$/, "");
 
-  // If the user configured just the domain e.g. https://...onrender.com without /api/v1
   if (!sanitized.includes("/api/")) {
     return `${sanitized}/api/v1`;
   }
@@ -27,3 +26,10 @@ export function getApiBaseUrl() {
 }
 
 export const API_BASE_URL = getApiBaseUrl();
+
+/**
+ * In the browser, route XHR/fetch through Next.js same-origin rewrite (/api/backend)
+ * so cross-origin OPTIONS preflight requests are never triggered.
+ */
+export const CLIENT_API_BASE_URL =
+  typeof window !== "undefined" ? "/api/backend" : API_BASE_URL;
