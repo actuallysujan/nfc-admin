@@ -26,8 +26,13 @@ import { editProfileSchema } from "@/features/portfolio/schemas/profile.schema";
 import { ProfilePictureManager } from "@/features/portfolio/components/ProfilePictureManager";
 import { GalleryManager } from "@/features/portfolio/components/GalleryManager";
 import { TemplateSelectorCard } from "@/features/portfolio/components/TemplateSelectorCard";
-import { ExtrasManager } from "@/features/portfolio/components/ExtrasManager";
+import {
+  ExtrasManager,
+  buildExtrasPayload,
+} from "@/features/portfolio/components/ExtrasManager";
 import { MessagesInboxCard } from "@/features/portfolio/components/MessagesInboxCard";
+import { usePortfolioExtras } from "@/features/portfolio/hooks/usePortfolioExtras";
+import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
 import {
   TEMPLATE_IDS,
   resolveActiveTemplate,
@@ -48,6 +53,10 @@ export function EditProfileScreen() {
   const { profile, isLoading } = usePortfolioProfile();
   const [editSection, setEditSection] = useState("people");
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [extrasDraft, setExtrasDraft] = useState(null);
+  const { extras: localExtras, updateExtras } = usePortfolioExtras(
+    profile?.userId
+  );
   const activeTemplate =
     selectedTemplate ?? resolveActiveTemplate({ profile });
   const {
@@ -152,6 +161,9 @@ export function EditProfileScreen() {
       description: item.description || "",
     }));
 
+    const extrasCurrent =
+      extrasDraft || mergeProfileWithExtras(profile, localExtras);
+
     await saveProfile({
       name: values.name,
       lastName: values.lastName,
@@ -161,7 +173,11 @@ export function EditProfileScreen() {
       bio: values.bio,
       experience: cleanedExperience,
       education: cleanedEducation,
+      ...buildExtrasPayload(extrasCurrent, profile),
     });
+
+    updateExtras(extrasCurrent);
+    setExtrasDraft(null);
   });
 
   const handleLogout = () => {
@@ -392,8 +408,8 @@ export function EditProfileScreen() {
               <ExtrasManager
                 editMode="developer"
                 profile={profile}
-                onSaveToBackend={saveProfile}
-                isSaving={isSavingProfile}
+                draft={extrasDraft}
+                onDraftChange={setExtrasDraft}
                 onUploadResume={uploadResume}
                 onDeleteResume={deleteResume}
                 isUploadingResume={isUploadingResume}
@@ -646,29 +662,7 @@ export function EditProfileScreen() {
               />
             )}
 
-            <div className="flex justify-end">
-              <Button
-                type="submit"
-                size="lg"
-                disabled={isSavingProfile}
-                className="h-11 bg-sky-500 px-8 font-bold text-white hover:bg-sky-600"
-              >
-                {isSavingProfile ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving Changes...
-                  </>
-                ) : (
-                  <>
-                    <Save className="mr-2 h-4 w-4" />
-                    Save Profile Details
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
-
-          {/* Portfolio Gallery Manager (People View only) */}
+          {/* Portfolio Gallery Manager & People Details (People View only) */}
           {editSection === "people" && (
             <>
               <GalleryManager
@@ -686,8 +680,8 @@ export function EditProfileScreen() {
               <ExtrasManager
                 editMode="people"
                 profile={profile}
-                onSaveToBackend={saveProfile}
-                isSaving={isSavingProfile}
+                draft={extrasDraft}
+                onDraftChange={setExtrasDraft}
                 onUploadResume={uploadResume}
                 onDeleteResume={deleteResume}
                 isUploadingResume={isUploadingResume}
@@ -695,6 +689,28 @@ export function EditProfileScreen() {
               />
             </>
           )}
+
+            <div className="flex justify-end">
+              <Button
+                type="submit"
+                size="lg"
+                disabled={isSavingProfile}
+                className="h-11 bg-sky-500 px-8 font-bold text-white hover:bg-sky-600"
+              >
+                {isSavingProfile ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Saving Changes...
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-2 h-4 w-4" />
+                    Save Profile
+                  </>
+                )}
+              </Button>
+            </div>
+          </form>
 
           {/* Contact Messages Inbox */}
           <MessagesInboxCard isMidnight={false} />

@@ -63,6 +63,31 @@ function getInitials(name = "") {
     .join("");
 }
 
+function LinkedInBrandIcon({ className = "h-3.5 w-3.5" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect width="24" height="24" rx="4" fill="#0077B5" />
+      <path
+        fill="#FFFFFF"
+        d="M7.12 9.54H4.58v8.42h2.54V9.54zm-1.27-4.05a1.47 1.47 0 1 0 0 2.94 1.47 1.47 0 0 0 0-2.94zM19.42 13.06c0-2.46-1.31-3.61-3.06-3.61-1.41 0-2.04.78-2.39 1.32v-1.23h-2.54c.03.75 0 8.42 0 8.42h2.54v-4.7c0-.25.02-.5.09-.68.2-.5.66-1.02 1.42-1.02 1 0 1.4.77 1.4 1.89v4.51h2.54v-4.9z"
+      />
+    </svg>
+  );
+}
+
+function GitHubBrandIcon({ className = "h-3.5 w-3.5" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#1F2328"
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.64 3.01 8.58 7.18 9.97.53.1.72-.23.72-.51 0-.25-.01-.91-.01-1.79-2.92.63-3.54-1.41-3.54-1.41-.48-1.21-1.17-1.53-1.17-1.53-.95-.65.07-.64.07-.64 1.05.07 1.61 1.08 1.61 1.08.94 1.61 2.46 1.14 3.06.87.09-.68.37-1.14.67-1.41-2.33-.27-4.78-1.17-4.78-5.19 0-1.15.41-2.09 1.08-2.82-.11-.27-.47-1.33.1-2.77 0 0 .88-.28 2.89 1.08a10.05 10.05 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.44.21 2.5.1 2.77.67.73 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.32.72.97.72 1.95 0 1.41-.01 2.55-.01 2.89 0 .28.19.61.73.51A10.5 10.5 0 0 0 22.5 12c0-5.8-4.7-10.5-10.5-10.5z"
+      />
+    </svg>
+  );
+}
+
 function parseTechStack(techStack) {
   if (Array.isArray(techStack)) return techStack.filter(Boolean);
   if (typeof techStack === "string") {
@@ -135,8 +160,8 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
   };
 
   const devLinks = [
-    { key: "github", label: "GitHub", url: social.github },
-    { key: "linkedin", label: "LinkedIn", url: social.linkedin },
+    { key: "linkedin", label: "LinkedIn", url: social.linkedin, icon: LinkedInBrandIcon },
+    { key: "github", label: "GitHub", url: social.github, icon: GitHubBrandIcon },
     { key: "naukri", label: "Naukri", url: social.naukri },
     { key: "behance", label: "Behance", url: social.behance },
     { key: "dribbble", label: "Dribbble", url: social.dribbble },
@@ -285,9 +310,9 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
             })}
             <a
               href="#dev-contact"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-sky-100 px-3.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-200"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3.5 text-xs font-semibold text-sky-700 transition-colors hover:border-sky-300 hover:bg-sky-50"
             >
-              <Mail className="h-3.5 w-3.5" />
+              <Mail className="h-3.5 w-3.5 text-sky-500" />
               Contact
             </a>
           </div>
@@ -540,7 +565,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-base font-bold uppercase text-slate-900">
+                          <h3 className="text-base font-bold text-slate-900">
                             {proj.title}
                           </h3>
                           {proj.role && (
@@ -624,7 +649,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sky-500 text-xs font-bold text-white">
                       {step.stepNumber || idx + 1}
                     </span>
-                    <h3 className="mt-2.5 text-sm font-bold uppercase text-slate-900">
+                    <h3 className="mt-2.5 text-sm font-bold text-slate-900">
                       {step.title}
                     </h3>
                     {step.description && (
@@ -656,7 +681,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                         className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="text-sm font-bold uppercase text-slate-900">
+                          <h3 className="text-sm font-bold text-slate-900">
                             {art.title}
                           </h3>
                           {art.url && (
@@ -705,7 +730,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <h3 className="text-sm font-bold uppercase text-slate-900">
+                            <h3 className="text-sm font-bold text-slate-900">
                               {exp.title}
                             </h3>
                             {exp.tag && (
@@ -754,7 +779,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                     key={edu._id || `edu-${idx}`}
                     className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
                   >
-                    <h3 className="text-sm font-bold uppercase text-slate-900">
+                    <h3 className="text-sm font-bold text-slate-900">
                       {edu.degree || edu.course}
                     </h3>
                     <p className="mt-0.5 text-xs font-semibold text-sky-600">
@@ -865,18 +890,21 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
 
               {devLinks.length > 0 && (
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {devLinks.map((link) => (
-                    <a
-                      key={link.key}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100"
-                    >
-                      {link.label}
-                      <ExternalLink className="h-3 w-3 text-sky-500" />
-                    </a>
-                  ))}
+                  {devLinks.map((link) => {
+                    const Icon = link.icon || ExternalLink;
+                    return (
+                      <a
+                        key={link.key}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-xs font-semibold text-sky-700 transition-colors hover:bg-sky-100"
+                      >
+                        <Icon className="h-3.5 w-3.5 text-sky-500" />
+                        {link.label}
+                      </a>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -943,7 +971,7 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
               <X className="h-4 w-4" />
             </button>
 
-            <h3 className="pr-8 text-2xl font-bold uppercase text-slate-900">
+            <h3 className="pr-8 text-2xl font-bold text-slate-900">
               {activeProject.title}
             </h3>
             {activeProject.role && (

@@ -6,7 +6,6 @@ import {
   FileUp,
   Loader2,
   Plus,
-  Save,
   Sparkles,
   Trash2,
 } from "lucide-react";
@@ -22,11 +21,97 @@ const inputCls =
 const inputLgCls =
   "h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400";
 
+export function buildExtrasPayload(current = {}, profile = null) {
+  const currentHowIWork = current.howIWork ?? profile?.howIWork ?? [];
+  const currentArticles = current.articles ?? profile?.articles ?? [];
+  const currentExperiments = current.experiments ?? profile?.experiments ?? [];
+
+  const sanitizedProjects = (current.projects || [])
+    .filter((p) => p.title?.trim())
+    .map((p) => ({
+      title: p.title.trim(),
+      summary: p.summary || "",
+      coverImage: p.coverImage || "",
+      role: p.role || "",
+      techStack: Array.isArray(p.techStack)
+        ? p.techStack
+        : String(p.techStack || "")
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
+      problem: p.problem || "",
+      challenge: p.challenge || "",
+      outcome: p.outcome || "",
+      liveUrl: p.liveUrl || "",
+      githubUrl: p.githubUrl || "",
+      designUrl: p.designUrl || "",
+      demoVideoUrl: p.demoVideoUrl || p.videoUrl || "",
+    }));
+
+  const sanitizedTestimonials = (current.testimonials || []).filter(
+    (t) => t.name?.trim() && t.quote?.trim()
+  );
+
+  const sanitizedHowIWork = currentHowIWork
+    .filter((step) => step.title?.trim())
+    .map((step, idx) => ({
+      stepNumber: Number(step.stepNumber) || idx + 1,
+      title: step.title.trim(),
+      description: step.description || "",
+    }));
+
+  const sanitizedArticles = currentArticles
+    .filter((art) => art.title?.trim())
+    .map((art) => ({
+      title: art.title.trim(),
+      url: art.url || "",
+      platform: art.platform || "",
+      publishedAt: art.publishedAt || undefined,
+      summary: art.summary || "",
+    }));
+
+  const sanitizedExperiments = currentExperiments
+    .filter((exp) => exp.title?.trim())
+    .map((exp) => ({
+      title: exp.title.trim(),
+      url: exp.url || "",
+      tag: exp.tag || "",
+      description: exp.description || "",
+    }));
+
+  const rawCurExp =
+    current.currentRoleExperienceYears ?? profile?.currentRoleExperienceYears;
+  const rawTotExp =
+    current.totalExperienceYears ?? profile?.totalExperienceYears;
+
+  return {
+    valueStatement: current.valueStatement || "",
+    availability: current.availability || "",
+    whatImGoodAt: current.whatImGoodAt || "",
+    nowLine: current.nowLine || "",
+    whatIDoInLife: current.whatIDoInLife ?? profile?.whatIDoInLife ?? "",
+    personalBio: current.personalBio ?? profile?.personalBio ?? "",
+    ...(rawCurExp !== "" && rawCurExp !== null && rawCurExp !== undefined
+      ? { currentRoleExperienceYears: Number(rawCurExp) }
+      : {}),
+    ...(rawTotExp !== "" && rawTotExp !== null && rawTotExp !== undefined
+      ? { totalExperienceYears: Number(rawTotExp) }
+      : {}),
+    skills: current.skills || { development: [], design: [], tools: [] },
+    socialLinks: current.socialLinks || {},
+    projects: sanitizedProjects,
+    testimonials: sanitizedTestimonials,
+    howIWork: sanitizedHowIWork,
+    articles: sanitizedArticles,
+    experiments: sanitizedExperiments,
+  };
+}
+
 export function ExtrasManager({
   editMode = "developer",
   profile,
-  onSaveToBackend,
-  isSaving,
+  draft: controlledDraft,
+  onDraftChange,
   onUploadResume,
   onDeleteResume,
   isUploadingResume,
@@ -37,9 +122,11 @@ export function ExtrasManager({
   const isPeople = editMode === "people";
   const isDeveloper = !isPeople;
   const resumeInputRef = useRef(null);
-  const { extras, updateExtras } = usePortfolioExtras(profile?.userId);
+  const { extras } = usePortfolioExtras(profile?.userId);
   const merged = mergeProfileWithExtras(profile, extras);
-  const [draft, setDraft] = useState(null);
+  const [localDraft, setLocalDraft] = useState(null);
+  const draft = controlledDraft !== undefined ? controlledDraft : localDraft;
+  const setDraft = onDraftChange || setLocalDraft;
   const current = draft || merged;
 
   const currentHowIWork = current.howIWork ?? profile?.howIWork ?? [];
@@ -117,131 +204,20 @@ export function ExtrasManager({
     await onUploadResume(file);
   };
 
-  const handleSaveExtras = async () => {
-    const sanitizedProjects = (current.projects || [])
-      .filter((p) => p.title?.trim())
-      .map((p) => ({
-        title: p.title.trim(),
-        summary: p.summary || "",
-        coverImage: p.coverImage || "",
-        role: p.role || "",
-        techStack: Array.isArray(p.techStack)
-          ? p.techStack
-          : String(p.techStack || "")
-              .split(",")
-              .map((t) => t.trim())
-              .filter(Boolean),
-        problem: p.problem || "",
-        challenge: p.challenge || "",
-        outcome: p.outcome || "",
-        liveUrl: p.liveUrl || "",
-        githubUrl: p.githubUrl || "",
-        designUrl: p.designUrl || "",
-        demoVideoUrl: p.demoVideoUrl || p.videoUrl || "",
-      }));
-
-    const sanitizedTestimonials = (current.testimonials || []).filter(
-      (t) => t.name?.trim() && t.quote?.trim()
-    );
-
-    const sanitizedHowIWork = currentHowIWork
-      .filter((step) => step.title?.trim())
-      .map((step, idx) => ({
-        stepNumber: Number(step.stepNumber) || idx + 1,
-        title: step.title.trim(),
-        description: step.description || "",
-      }));
-
-    const sanitizedArticles = currentArticles
-      .filter((art) => art.title?.trim())
-      .map((art) => ({
-        title: art.title.trim(),
-        url: art.url || "",
-        platform: art.platform || "",
-        publishedAt: art.publishedAt || undefined,
-        summary: art.summary || "",
-      }));
-
-    const sanitizedExperiments = currentExperiments
-      .filter((exp) => exp.title?.trim())
-      .map((exp) => ({
-        title: exp.title.trim(),
-        url: exp.url || "",
-        tag: exp.tag || "",
-        description: exp.description || "",
-      }));
-
-    const rawCurExp =
-      current.currentRoleExperienceYears ?? profile?.currentRoleExperienceYears;
-    const rawTotExp =
-      current.totalExperienceYears ?? profile?.totalExperienceYears;
-
-    const payload = {
-      valueStatement: current.valueStatement || "",
-      availability: current.availability || "",
-      whatImGoodAt: current.whatImGoodAt || "",
-      nowLine: current.nowLine || "",
-      whatIDoInLife: current.whatIDoInLife ?? profile?.whatIDoInLife ?? "",
-      personalBio: current.personalBio ?? profile?.personalBio ?? "",
-      ...(rawCurExp !== "" && rawCurExp !== null && rawCurExp !== undefined
-        ? { currentRoleExperienceYears: Number(rawCurExp) }
-        : {}),
-      ...(rawTotExp !== "" && rawTotExp !== null && rawTotExp !== undefined
-        ? { totalExperienceYears: Number(rawTotExp) }
-        : {}),
-      skills: current.skills || { development: [], design: [], tools: [] },
-      socialLinks: current.socialLinks || {},
-      projects: sanitizedProjects,
-      testimonials: sanitizedTestimonials,
-      howIWork: sanitizedHowIWork,
-      articles: sanitizedArticles,
-      experiments: sanitizedExperiments,
-    };
-
-    try {
-      await onSaveToBackend(payload);
-      updateExtras(current);
-      setDraft(null);
-    } catch {
-      // toast error handled by mutation hook
-    }
-  };
-
   return (
     <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
-            <Sparkles className="h-5 w-5 text-sky-500" />
-            {isPeople
-              ? "People View Details & Socials"
-              : "Developer View Sections & Links"}
-          </h2>
-          <p className="text-xs text-slate-500">
-            {isPeople
-              ? "Manage what you do in life, personal bio, availability, and personal social accounts."
-              : "Manage resume PDF, experience years, skills, projects, workflow, articles, experiments & developer links."}
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          disabled={isSaving}
-          onClick={handleSaveExtras}
-          className="bg-sky-500 font-bold text-white hover:bg-sky-600"
-        >
-          {isSaving ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="mr-2 h-4 w-4" />
-              Save Extended Sections
-            </>
-          )}
-        </Button>
+      <div>
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+          <Sparkles className="h-5 w-5 text-sky-500" />
+          {isPeople
+            ? "People View Details & Socials"
+            : "Developer View Sections & Links"}
+        </h2>
+        <p className="text-xs text-slate-500">
+          {isPeople
+            ? "Manage what you do in life, personal bio, availability, and personal social accounts."
+            : "Manage resume PDF, experience years, skills, projects, workflow, articles, experiments & developer links."}
+        </p>
       </div>
 
       {/* Resume PDF Upload (Developer View) */}
