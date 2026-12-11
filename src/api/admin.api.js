@@ -71,4 +71,12 @@ export const adminApi = {
     const { data } = await apiClient.delete(API_ENDPOINTS.ADMIN.USER_BY_ID(userId));
     return { message: data.message };
   },
+
+  resetUserPassword: async ({ userId, newPassword }) => {
+    const { data } = await apiClient.patch(
+      API_ENDPOINTS.ADMIN.RESET_USER_PASSWORD(userId),
+      { newPassword }
+    );
+    return { message: data.message };
+  },
 };

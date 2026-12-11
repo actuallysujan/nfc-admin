@@ -13,7 +13,9 @@ export function usePortfolioProfile() {
     queryFn: profileApi.getOwnProfile,
     enabled: isAuthenticated,
     initialData: user || undefined,
-    staleTime: 60 * 1000,
+    initialDataUpdatedAt: 0,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const profile = query.data || user || null;

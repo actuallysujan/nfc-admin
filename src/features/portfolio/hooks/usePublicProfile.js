@@ -12,7 +12,8 @@ export function usePublicProfile(userId) {
     queryKey: ["public-profile", userId],
     queryFn: () => publicApi.getPublicProfile(userId),
     enabled: Boolean(userId),
-    staleTime: 60 * 1000, // 60 s
+    staleTime: 0,
+    refetchOnMount: "always",
     retry: 1,
   });
 }

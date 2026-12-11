@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   Eye,
+  KeyRound,
   Loader2,
   LogOut,
   RefreshCw,
@@ -19,12 +20,15 @@ import { DashboardStats } from "@/features/admin/components/DashboardStats";
 import { UserGrowthChart } from "@/features/admin/components/UserGrowthChart";
 import { UsersTable } from "@/features/admin/components/UsersTable";
 import { RegisterUserDialog } from "@/features/admin/components/RegisterUserDialog";
+import { ChangePasswordDialog } from "@/features/admin/components/ChangePasswordDialog";
 import { extractApiErrorMessage } from "@/api/client";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, isSuperAdmin, logout } = useAuth();
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [passwordTargetUser, setPasswordTargetUser] = useState(null);
 
   const {
     users,
@@ -40,6 +44,10 @@ export default function DashboardPage() {
     isTogglingRole,
     deleteUser,
     isDeletingUser,
+    resetUserPassword,
+    isResettingPassword,
+    changeOwnPassword,
+    isChangingOwnPassword,
   } = useAdminUsers();
 
   const handleLogout = () => {
@@ -47,7 +55,22 @@ export default function DashboardPage() {
     router.replace("/login");
   };
 
-  const isMutating = isTogglingStatus || isTogglingRole || isDeletingUser;
+  const isMutating =
+    isTogglingStatus ||
+    isTogglingRole ||
+    isDeletingUser ||
+    isResettingPassword ||
+    isChangingOwnPassword;
+
+  const openOwnPasswordDialog = () => {
+    setPasswordTargetUser(null);
+    setPasswordDialogOpen(true);
+  };
+
+  const openResetPasswordDialog = (target) => {
+    setPasswordTargetUser(target);
+    setPasswordDialogOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 md:p-8">
@@ -78,14 +101,26 @@ export default function DashboardPage() {
             </Button>
 
             {isSuperAdmin && (
-              <Button
-                size="sm"
-                onClick={() => setRegisterOpen(true)}
-                className="bg-[#07131F] font-semibold text-white shadow-xs hover:bg-[#0d2136]"
-              >
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add User
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  onClick={() => setRegisterOpen(true)}
+                  className="bg-[#07131F] font-semibold text-white shadow-xs hover:bg-[#0d2136]"
+                >
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Add User
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={openOwnPasswordDialog}
+                  className="border-slate-200 bg-white text-slate-700 hover:bg-slate-100 hover:text-[#07131F]"
+                >
+                  <KeyRound className="mr-2 h-4 w-4 text-[#07131F]" />
+                  Change Password
+                </Button>
+              </>
             )}
 
             <Link
@@ -200,6 +235,7 @@ export default function DashboardPage() {
               isBusy={isMutating}
               onToggleStatus={toggleUserStatus}
               onToggleRole={toggleUserRole}
+              onResetPassword={openResetPasswordDialog}
               onDeleteUser={deleteUser}
             />
           </>
@@ -207,12 +243,23 @@ export default function DashboardPage() {
       </div>
 
       {isSuperAdmin && (
-        <RegisterUserDialog
-          open={registerOpen}
-          onOpenChange={setRegisterOpen}
-          onSubmit={registerUser}
-          isSubmitting={isRegistering}
-        />
+        <>
+          <RegisterUserDialog
+            open={registerOpen}
+            onOpenChange={setRegisterOpen}
+            onSubmit={registerUser}
+            isSubmitting={isRegistering}
+          />
+
+          <ChangePasswordDialog
+            open={passwordDialogOpen}
+            onOpenChange={setPasswordDialogOpen}
+            targetUser={passwordTargetUser}
+            onResetUserPassword={resetUserPassword}
+            onChangeOwnPassword={changeOwnPassword}
+            isSubmitting={isResettingPassword || isChangingOwnPassword}
+          />
+        </>
       )}
     </div>
   );

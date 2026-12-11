@@ -74,7 +74,10 @@ export function setStoredTemplate(userId, templateId) {
 
 export function resolveActiveTemplate({ profile, searchTemplate } = {}) {
   if (isValidTemplateId(searchTemplate)) return searchTemplate;
+  if (typeof window !== "undefined" && profile?.userId) {
+    const saved = window.localStorage.getItem(`${STORAGE_PREFIX}${profile.userId}`);
+    if (isValidTemplateId(saved)) return saved;
+  }
   if (isValidTemplateId(profile?.template)) return profile.template;
-  if (profile?.userId) return getStoredTemplate(profile.userId);
   return DEFAULT_TEMPLATE_ID;
 }

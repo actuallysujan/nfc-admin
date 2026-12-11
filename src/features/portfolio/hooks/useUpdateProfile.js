@@ -1,18 +1,26 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { extractApiErrorMessage } from "@/api/client";
 import { profileApi } from "@/api/profile.api";
+import { AUTH_QUERY_KEYS } from "@/store/auth.constants";
 import { useAuth } from "@/store/auth.context";
 
 export function useUpdateProfile() {
   const { user, syncUser } = useAuth();
+  const queryClient = useQueryClient();
+
+  const invalidateProfileQueries = () => {
+    queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.profile });
+    queryClient.invalidateQueries({ queryKey: ["public-profile"] });
+  };
 
   const updateProfileMutation = useMutation({
     mutationFn: profileApi.updateOwnProfile,
     onSuccess: (res) => {
       syncUser(res.user);
+      invalidateProfileQueries();
       toast.success(res.message || "Profile updated successfully");
     },
     onError: (err) => {
@@ -69,8 +77,10 @@ export function useUpdateProfile() {
   });
 
   const syncGalleryImages = (images) => {
-    if (!user) return;
-    syncUser({ ...user, images });
+    if (user) {
+      syncUser({ ...user, images });
+    }
+    invalidateProfileQueries();
   };
 
   const uploadImagesMutation = useMutation({

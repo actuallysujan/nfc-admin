@@ -5,6 +5,7 @@ import {
   ArrowDown,
   ArrowUp,
   ExternalLink,
+  KeyRound,
   MoreHorizontal,
   Power,
   Search,
@@ -38,6 +39,7 @@ export function UsersTable({
   isBusy,
   onToggleStatus,
   onToggleRole,
+  onResetPassword,
   onDeleteUser,
 }) {
   const [search, setSearch] = useState("");
@@ -221,26 +223,35 @@ export function UsersTable({
                               </DropdownMenuItem>
 
                               {isSuperAdmin && (
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    onToggleRole({
-                                      userId: item.userId,
-                                      currentRole: item.role,
-                                    })
-                                  }
-                                >
-                                  {item.role === "ADMIN" ? (
-                                    <>
-                                      <ArrowDown className="mr-2 h-4 w-4" />
-                                      Demote to User
-                                    </>
-                                  ) : (
-                                    <>
-                                      <ArrowUp className="mr-2 h-4 w-4" />
-                                      Promote to Admin
-                                    </>
-                                  )}
-                                </DropdownMenuItem>
+                                <>
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      onToggleRole({
+                                        userId: item.userId,
+                                        currentRole: item.role,
+                                      })
+                                    }
+                                  >
+                                    {item.role === "ADMIN" ? (
+                                      <>
+                                        <ArrowDown className="mr-2 h-4 w-4" />
+                                        Demote to User
+                                      </>
+                                    ) : (
+                                      <>
+                                        <ArrowUp className="mr-2 h-4 w-4" />
+                                        Promote to Admin
+                                      </>
+                                    )}
+                                  </DropdownMenuItem>
+
+                                  <DropdownMenuItem
+                                    onClick={() => onResetPassword?.(item)}
+                                  >
+                                    <KeyRound className="mr-2 h-4 w-4" />
+                                    Reset Password
+                                  </DropdownMenuItem>
+                                </>
                               )}
 
                               <DropdownMenuSeparator />

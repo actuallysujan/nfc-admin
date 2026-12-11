@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { adminApi } from "@/api/admin.api";
+import { profileApi } from "@/api/profile.api";
 import { extractApiErrorMessage } from "@/api/client";
 import { useAuth } from "@/store/auth.context";
 
@@ -72,6 +73,26 @@ export function useAdminUsers() {
     },
   });
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: adminApi.resetUserPassword,
+    onSuccess: (res) => {
+      toast.success(res.message || "User password reset successfully");
+    },
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to reset user password"));
+    },
+  });
+
+  const changeOwnPasswordMutation = useMutation({
+    mutationFn: profileApi.changeOwnPassword,
+    onSuccess: (res) => {
+      toast.success(res.message || "Password changed successfully");
+    },
+    onError: (err) => {
+      toast.error(extractApiErrorMessage(err, "Failed to change password"));
+    },
+  });
+
   const users = usersQuery.data?.users || [];
 
   return {
@@ -93,5 +114,11 @@ export function useAdminUsers() {
 
     deleteUser: deleteMutation.mutateAsync,
     isDeletingUser: deleteMutation.isPending,
+
+    resetUserPassword: resetPasswordMutation.mutateAsync,
+    isResettingPassword: resetPasswordMutation.isPending,
+
+    changeOwnPassword: changeOwnPasswordMutation.mutateAsync,
+    isChangingOwnPassword: changeOwnPasswordMutation.isPending,
   };
 }

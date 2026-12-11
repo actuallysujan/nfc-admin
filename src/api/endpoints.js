@@ -2,6 +2,7 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: "/auth/login",
     PROFILE: "/auth/profile",
+    PROFILE_PASSWORD: "/auth/profile/password",
     PROFILE_PEOPLE: "/auth/profile/people",
     PROFILE_DEVELOPER: "/auth/profile/developer",
     PROFILE_PICTURE: "/auth/profile/picture",
@@ -26,5 +27,6 @@ export const API_ENDPOINTS = {
     DEMOTE_USER: (userId) => `/auth/users/${userId}/demote`,
     ACTIVATE_USER: (userId) => `/auth/users/${userId}/activate`,
     DEACTIVATE_USER: (userId) => `/auth/users/${userId}/deactivate`,
+    RESET_USER_PASSWORD: (userId) => `/auth/users/${userId}/reset-password`,
   },
 };

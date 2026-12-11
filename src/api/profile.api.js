@@ -38,6 +38,14 @@ export const profileApi = {
     };
   },
 
+  changeOwnPassword: async ({ currentPassword, newPassword }) => {
+    const { data } = await apiClient.patch(API_ENDPOINTS.AUTH.PROFILE_PASSWORD, {
+      currentPassword,
+      newPassword,
+    });
+    return { message: data.message };
+  },
+
   uploadProfilePicture: async (file) => {
     const formData = new FormData();
     formData.append("profileImage", file);
