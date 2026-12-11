@@ -47,11 +47,35 @@ export function buildPeopleViewData(profile, extras) {
 
   const peopleProfile = {
     ...profile,
-    bio: peopleView?.about || profile?.personalBio || profile?.bio || "",
+    bio: peopleView?.about || profile?.personalBio || "",
     currentPosition:
+      peopleView?.title ||
+      profile?.peopleTitle ||
+      peopleView?.role ||
+      profile?.peopleRole ||
       peopleView?.whatIDo ||
       profile?.whatIDoInLife ||
-      profile?.currentPosition ||
+      "",
+    peopleRole: peopleView?.role || profile?.peopleRole || "",
+    email:
+      peopleView?.email ||
+      peopleView?.contact?.email ||
+      profile?.peopleEmail ||
+      "",
+    mobileNumber:
+      peopleView?.mobileNumber ||
+      peopleView?.contact?.mobileNumber ||
+      profile?.peopleMobileNumber ||
+      "",
+    location:
+      peopleView?.location ||
+      peopleView?.contact?.location ||
+      profile?.personalLocation ||
+      "",
+    permanentAddress:
+      peopleView?.location ||
+      peopleView?.contact?.location ||
+      profile?.personalLocation ||
       "",
     images: gallery,
     experience: [],

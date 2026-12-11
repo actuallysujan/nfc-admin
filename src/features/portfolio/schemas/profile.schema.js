@@ -25,8 +25,17 @@ export const editProfileSchema = z.object({
   name: z.string().trim().min(1, "First name is required"),
   lastName: z.string().trim().optional().default(""),
   currentPosition: z.string().trim().optional().default(""),
+  developerTitle: z.string().trim().optional().default(""),
+  developerRole: z.string().trim().optional().default(""),
+  developerEmail: z.string().trim().optional().default(""),
+  developerMobileNumber: z.string().trim().optional().default(""),
   mobileNumber: z.string().trim().optional().default(""),
   permanentAddress: z.string().trim().optional().default(""),
+  peopleTitle: z.string().trim().optional().default(""),
+  peopleRole: z.string().trim().optional().default(""),
+  peopleEmail: z.string().trim().optional().default(""),
+  peopleMobileNumber: z.string().trim().optional().default(""),
+  personalLocation: z.string().trim().optional().default(""),
   bio: z
     .string()
     .trim()

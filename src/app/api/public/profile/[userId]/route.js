@@ -17,7 +17,7 @@ export async function GET(_request, { params }) {
   try {
     let res = await fetch(`${baseUrl}/auth/public/users/${userId}`, {
       headers: { "Content-Type": "application/json" },
-      next: { revalidate: 60 },
+      cache: "no-store",
     });
 
     if (!res.ok && serviceToken) {
@@ -26,7 +26,7 @@ export async function GET(_request, { params }) {
           Authorization: `Bearer ${serviceToken}`,
           "Content-Type": "application/json",
         },
-        next: { revalidate: 60 },
+        cache: "no-store",
       });
     }
 
@@ -50,6 +50,16 @@ export async function GET(_request, { params }) {
       bio: user.bio || "",
       personalBio: user.personalBio || "",
       whatIDoInLife: user.whatIDoInLife || "",
+      peopleTitle: user.peopleTitle || "",
+      peopleRole: user.peopleRole || "",
+      peopleEmail: user.peopleEmail || "",
+      peopleMobileNumber: user.peopleMobileNumber || "",
+      personalLocation: user.personalLocation || "",
+      developerTitle: user.developerTitle || user.currentPosition || "",
+      developerRole: user.developerRole || "",
+      developerEmail: user.developerEmail || "",
+      developerMobileNumber:
+        user.developerMobileNumber || user.mobileNumber || "",
       valueStatement: user.valueStatement || "",
       location: user.location || "",
       availability: user.availability || "",

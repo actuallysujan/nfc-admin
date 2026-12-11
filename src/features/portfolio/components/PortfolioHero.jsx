@@ -3,6 +3,7 @@ import {
   AmberSquiggle,
   PenNibGlowBadge,
 } from "@/features/portfolio/components/PortfolioDecorations";
+import { PeopleSocialIcons } from "@/features/portfolio/components/PeopleSocialIcons";
 
 const FLOATING_BADGES = [
   {
@@ -85,7 +86,13 @@ export function PortfolioHero({ profile, extras }) {
           {valueLine}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <PeopleSocialIcons
+          socialLinks={extras?.socialLinks}
+          variant="dark"
+          className="mt-5 justify-center"
+        />
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#showcase"
             className="rounded-full bg-amber-500 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-zinc-950 transition-transform hover:scale-105 hover:bg-amber-400"

@@ -32,6 +32,7 @@ export function useUpdateProfile() {
     mutationFn: profileApi.updateOwnPeopleProfile,
     onSuccess: (res) => {
       syncUser(res.user);
+      invalidateProfileQueries();
       toast.success(res.message || "People profile updated");
     },
     onError: (err) => {
@@ -45,6 +46,7 @@ export function useUpdateProfile() {
     mutationFn: profileApi.updateOwnDeveloperProfile,
     onSuccess: (res) => {
       syncUser(res.user);
+      invalidateProfileQueries();
       toast.success(res.message || "Developer profile updated");
     },
     onError: (err) => {

@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { publicApi } from "@/api/public.api";
+import { PeopleSocialIcons } from "@/features/portfolio/components/PeopleSocialIcons";
 
 function formatYearRange(startDate, endDate, isCurrent) {
   const start = startDate ? new Date(startDate).getFullYear() : "";
@@ -162,6 +163,11 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
                 <p className="text-xs font-medium leading-relaxed text-neutral-700 sm:text-sm">
                   {valueLine}
                 </p>
+                <PeopleSocialIcons
+                  socialLinks={extras?.socialLinks}
+                  variant="swiss"
+                  className="pt-1"
+                />
               </div>
 
               <div className="relative mx-auto w-44 shrink-0 sm:col-span-5 sm:w-full">
@@ -579,11 +585,16 @@ export function SwissEditorialTemplate({ profile, extras, navbar }) {
           </section>
         )}
 
-        {/* 6. .PORTFOLIO GALLERY + NOW + MY RESUME */}
+        {/* 6. .MY GALLERY + NOW + MY RESUME */}
         <section id="showcase" className="bg-[#f5efe4] p-6 sm:p-9">
-          <h2 className="portfolio-display mb-5 text-4xl tracking-tight text-[#111111] sm:text-5xl">
-            .PORTFOLIO
-          </h2>
+          <div className="mb-5">
+            <h2 className="portfolio-display text-4xl tracking-tight text-[#111111] sm:text-5xl">
+              .MY GALLERY
+            </h2>
+            <p className="mt-1 text-xs font-bold uppercase tracking-widest text-[#d93025]">
+              Moments &amp; Memories
+            </p>
+          </div>
 
           {images.length > 0 ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

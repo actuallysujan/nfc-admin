@@ -115,7 +115,12 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
   const initials = getInitials(fullName) || "DEV";
 
   const currentPosition =
-    dev?.currentPosition || profile?.currentPosition || "Software Developer";
+    dev?.title ||
+    profile?.developerTitle ||
+    dev?.currentPosition ||
+    profile?.currentPosition ||
+    "Software Developer";
+  const devRole = dev?.role || profile?.developerRole || "";
   const bio = dev?.bio || profile?.bio || "";
   const valueStatement = dev?.valueStatement || extras?.valueStatement || "";
   const whatImGoodAt = dev?.whatImGoodAt || extras?.whatImGoodAt || "";
@@ -169,8 +174,18 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
     { key: "calendly", label: "Calendly", url: social.calendly, icon: Calendar },
   ].filter((item) => Boolean(item.url));
 
-  const email = dev?.contact?.email || profile?.email || "";
-  const phone = dev?.contact?.mobileNumber || profile?.mobileNumber || "";
+  const email =
+    dev?.email ||
+    dev?.contact?.email ||
+    profile?.developerEmail ||
+    profile?.email ||
+    "";
+  const phone =
+    dev?.mobileNumber ||
+    dev?.contact?.mobileNumber ||
+    profile?.developerMobileNumber ||
+    profile?.mobileNumber ||
+    "";
 
   const handleCopy = async (label, value) => {
     if (!value) return;
@@ -263,6 +278,11 @@ export function DeveloperViewTemplate({ profile, extras, navbar }) {
                 </h1>
                 <p className="mt-0.5 text-base font-semibold text-sky-600">
                   {currentPosition}
+                  {devRole && devRole !== currentPosition ? (
+                    <span className="ml-2 text-sm font-medium text-slate-500">
+                      · {devRole}
+                    </span>
+                  ) : null}
                 </p>
               </div>
 

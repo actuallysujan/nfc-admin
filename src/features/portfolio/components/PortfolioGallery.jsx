@@ -31,10 +31,10 @@ export function PortfolioGallery({ profile }) {
       <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div className="relative">
           <h2 className="portfolio-display text-5xl text-white sm:text-7xl">
-            FEATURED WORK
+            MY GALLERY
           </h2>
           <p className="portfolio-script -mt-4 ml-2 text-4xl font-bold sm:-mt-6 sm:text-5xl">
-            Designs &amp; Showcase
+            Moments &amp; Memories
           </p>
         </div>
 

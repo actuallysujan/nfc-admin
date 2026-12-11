@@ -62,6 +62,10 @@ export function EditProfileScreen() {
   const {
     saveProfile,
     isSavingProfile,
+    savePeopleProfile,
+    isSavingPeopleProfile,
+    saveDeveloperProfile,
+    isSavingDeveloperProfile,
     uploadProfilePicture,
     isUploadingPicture,
     deleteProfilePicture,
@@ -80,13 +84,26 @@ export function EditProfileScreen() {
     isDeletingResume,
   } = useUpdateProfile();
 
+  const isSavingAny =
+    isSavingProfile || isSavingPeopleProfile || isSavingDeveloperProfile;
+
   const formValues = useMemo(
     () => ({
       name: profile?.fullName || profile?.name || "",
       lastName: profile?.lastName || "",
       currentPosition: profile?.currentPosition || "",
+      developerTitle: profile?.developerTitle || profile?.currentPosition || "",
+      developerRole: profile?.developerRole || "",
+      developerEmail: profile?.developerEmail || "",
+      developerMobileNumber:
+        profile?.developerMobileNumber || profile?.mobileNumber || "",
       mobileNumber: profile?.mobileNumber || "",
       permanentAddress: profile?.permanentAddress || "",
+      peopleTitle: profile?.peopleTitle || "",
+      peopleRole: profile?.peopleRole || "",
+      peopleEmail: profile?.peopleEmail || "",
+      peopleMobileNumber: profile?.peopleMobileNumber || "",
+      personalLocation: profile?.personalLocation || "",
       bio: profile?.bio || "",
       experience: (profile?.experience || []).map((item) => ({
         company: item.company || "",
@@ -163,18 +180,51 @@ export function EditProfileScreen() {
 
     const extrasCurrent =
       extrasDraft || mergeProfileWithExtras(profile, localExtras);
+    const extrasPayload = buildExtrasPayload(extrasCurrent, profile);
 
-    await saveProfile({
-      name: values.name,
-      lastName: values.lastName,
-      currentPosition: values.currentPosition,
-      mobileNumber: values.mobileNumber,
-      permanentAddress: values.permanentAddress,
-      bio: values.bio,
-      experience: cleanedExperience,
-      education: cleanedEducation,
-      ...buildExtrasPayload(extrasCurrent, profile),
-    });
+    if (editSection === "people") {
+      await savePeopleProfile({
+        name: values.name,
+        lastName: values.lastName,
+        peopleTitle: values.peopleTitle,
+        peopleRole: values.peopleRole,
+        peopleMobileNumber: values.peopleMobileNumber,
+        peopleEmail: values.peopleEmail,
+        personalLocation: values.personalLocation,
+        whatIDoInLife: extrasPayload.whatIDoInLife,
+        personalBio: extrasPayload.personalBio,
+        socialLinks: extrasPayload.socialLinks,
+      });
+    } else if (saveDeveloperProfile) {
+      await saveDeveloperProfile({
+        name: values.name,
+        lastName: values.lastName,
+        developerTitle: values.developerTitle,
+        currentPosition: values.developerTitle,
+        developerRole: values.developerRole,
+        developerMobileNumber: values.developerMobileNumber,
+        mobileNumber: values.developerMobileNumber,
+        developerEmail: values.developerEmail,
+        permanentAddress: values.permanentAddress,
+        location: values.permanentAddress,
+        bio: values.bio,
+        experience: cleanedExperience,
+        education: cleanedEducation,
+        ...extrasPayload,
+      });
+    } else {
+      await saveProfile({
+        name: values.name,
+        lastName: values.lastName,
+        currentPosition: values.developerTitle || values.currentPosition,
+        mobileNumber: values.developerMobileNumber || values.mobileNumber,
+        permanentAddress: values.permanentAddress,
+        bio: values.bio,
+        experience: cleanedExperience,
+        education: cleanedEducation,
+        ...extrasPayload,
+      });
+    }
 
     updateExtras(extrasCurrent);
     setExtrasDraft(null);
@@ -329,53 +379,151 @@ export function EditProfileScreen() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="currentPosition" className="text-slate-700">
-                    Role / Title
-                  </Label>
-                  <Input
-                    id="currentPosition"
-                    placeholder="Full-Stack Developer"
-                    className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
-                    {...register("currentPosition")}
-                  />
-                </div>
+                {editSection === "people" ? (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="peopleTitle" className="text-slate-700">
+                        People Title
+                      </Label>
+                      <Input
+                        id="peopleTitle"
+                        placeholder="Creative Designer & Explorer"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("peopleTitle")}
+                      />
+                    </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="mobileNumber" className="text-slate-700">
-                    Phone Number
-                  </Label>
-                  <Input
-                    id="mobileNumber"
-                    placeholder="+91 98765 43210"
-                    className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
-                    {...register("mobileNumber")}
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="peopleRole" className="text-slate-700">
+                        People Role
+                      </Label>
+                      <Input
+                        id="peopleRole"
+                        placeholder="Photographer, Traveller & Creator"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("peopleRole")}
+                      />
+                    </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-slate-700">
-                    Email (Read-only)
-                  </Label>
-                  <Input
-                    id="email"
-                    value={profile?.email || ""}
-                    disabled
-                    className="h-10 border-slate-200 bg-slate-100 text-slate-500"
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="peopleMobileNumber"
+                        className="text-slate-700"
+                      >
+                        Personal Phone Number
+                      </Label>
+                      <Input
+                        id="peopleMobileNumber"
+                        placeholder="+91 98765 43210"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("peopleMobileNumber")}
+                      />
+                    </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="permanentAddress" className="text-slate-700">
-                    Address / Location
-                  </Label>
-                  <Input
-                    id="permanentAddress"
-                    placeholder="City, State, Country"
-                    className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
-                    {...register("permanentAddress")}
-                  />
-                </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="peopleEmail" className="text-slate-700">
+                        Personal Email
+                      </Label>
+                      <Input
+                        id="peopleEmail"
+                        type="email"
+                        placeholder="hello@example.com"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("peopleEmail")}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label
+                        htmlFor="personalLocation"
+                        className="text-slate-700"
+                      >
+                        Personal Location
+                      </Label>
+                      <Input
+                        id="personalLocation"
+                        placeholder="City, State, Country"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("personalLocation")}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="developerTitle"
+                        className="text-slate-700"
+                      >
+                        Developer Title
+                      </Label>
+                      <Input
+                        id="developerTitle"
+                        placeholder="Mobile Application Developer"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("developerTitle")}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="developerRole" className="text-slate-700">
+                        Developer Role
+                      </Label>
+                      <Input
+                        id="developerRole"
+                        placeholder="Full-Stack / Flutter Lead"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("developerRole")}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="developerMobileNumber"
+                        className="text-slate-700"
+                      >
+                        Developer Phone Number
+                      </Label>
+                      <Input
+                        id="developerMobileNumber"
+                        placeholder="+91 98765 43210"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("developerMobileNumber")}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="developerEmail"
+                        className="text-slate-700"
+                      >
+                        Developer Contact Email
+                      </Label>
+                      <Input
+                        id="developerEmail"
+                        type="email"
+                        placeholder={profile?.email || "dev@example.com"}
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("developerEmail")}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label
+                        htmlFor="permanentAddress"
+                        className="text-slate-700"
+                      >
+                        Work Address / Location
+                      </Label>
+                      <Input
+                        id="permanentAddress"
+                        placeholder="City, State, Country"
+                        className="h-10 border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                        {...register("permanentAddress")}
+                      />
+                    </div>
+                  </>
+                )}
               </div>
 
               {editSection === "developer" && (
@@ -694,10 +842,10 @@ export function EditProfileScreen() {
               <Button
                 type="submit"
                 size="lg"
-                disabled={isSavingProfile}
+                disabled={isSavingAny}
                 className="h-11 bg-sky-500 px-8 font-bold text-white hover:bg-sky-600"
               >
-                {isSavingProfile ? (
+                {isSavingAny ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving Changes...

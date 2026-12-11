@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { publicApi } from "@/api/public.api";
+import { PeopleSocialIcons } from "@/features/portfolio/components/PeopleSocialIcons";
 import "@/features/portfolio/styles/portfolio.css";
 
 function Starburst({ className = "h-5 w-5", color = "#CE5A28" }) {
@@ -216,6 +217,11 @@ export function TerracottaEditorialTemplate({ profile, extras, navbar }) {
                     {availability}
                   </p>
                 )}
+                <PeopleSocialIcons
+                  socialLinks={extras?.socialLinks}
+                  variant="terracotta"
+                  className="pt-2"
+                />
               </div>
             </div>
 
@@ -374,12 +380,13 @@ export function TerracottaEditorialTemplate({ profile, extras, navbar }) {
             <div className="flex h-full flex-col justify-between space-y-4 md:col-span-4">
               <div className="space-y-3">
                 <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#CE5A28] sm:text-4xl">
-                  Personal
+                  My
                   <br />
                   Gallery
-                  <br />
-                  Showcase
                 </h2>
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#5C514A]">
+                  Moments &amp; Memories
+                </p>
                 <p className="text-xs leading-relaxed text-[#4B433E]">
                   {nowLine ||
                     "Curated moments, snapshots, and a featured video clip (up to 4 items)."}
