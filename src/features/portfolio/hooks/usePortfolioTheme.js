@@ -45,7 +45,6 @@ export function usePortfolioTheme({ profile, searchTemplate = "" } = {}) {
   return {
     activeTemplate,
     isTerracotta: activeTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL,
-    isSwiss: activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL,
     changeTemplate,
   };
 }

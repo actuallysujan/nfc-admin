@@ -6,7 +6,7 @@
 export const TEMPLATE_IDS = {
   EDITORIAL_DARK: "editorial-dark",
   TERRACOTTA_EDITORIAL: "terracotta-editorial",
-  SWISS_EDITORIAL: "swiss-editorial",
+  STUDIO_AMBER: "studio-amber",
 };
 
 export const DEFAULT_TEMPLATE_ID = TEMPLATE_IDS.EDITORIAL_DARK;
@@ -38,15 +38,15 @@ export const PORTFOLIO_TEMPLATES = [
     },
   },
   {
-    id: TEMPLATE_IDS.SWISS_EDITORIAL,
-    name: "Swiss Editorial",
+    id: TEMPLATE_IDS.STUDIO_AMBER,
+    name: "Studio Amber",
     description:
-      "High-contrast warm cream cards, bold black typography, and vermilion red modular grid inspired by print magazines.",
-    badge: "Editorial",
+      "Warm cream editorial canvas with bold condensed hero, Playfair serif headings, mustard & vermilion bands.",
+    badge: "Studio",
     preview: {
-      bg: "#141414",
-      card: "#f5efe4",
-      accent: "#d93025",
+      bg: "#F7F1E5",
+      card: "#EBB424",
+      accent: "#E0522B",
     },
   },
 ];

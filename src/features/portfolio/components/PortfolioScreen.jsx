@@ -14,7 +14,7 @@ import { PortfolioFooter } from "@/features/portfolio/components/PortfolioFooter
 import { PortfolioWorkflowAndExtras } from "@/features/portfolio/components/sections/PortfolioWorkflowAndExtras";
 import { PortfolioContactSection } from "@/features/portfolio/components/sections/PortfolioContactSection";
 import { TerracottaEditorialTemplate } from "@/features/portfolio/components/templates/TerracottaEditorialTemplate";
-import { SwissEditorialTemplate } from "@/features/portfolio/components/templates/SwissEditorialTemplate";
+import { StudioAmberTemplate } from "@/features/portfolio/components/templates/StudioAmberTemplate";
 import { DeveloperViewTemplate } from "@/features/portfolio/components/templates/DeveloperViewTemplate";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 import { mergeProfileWithExtras } from "@/features/portfolio/templates/portfolioExtras.storage";
@@ -95,9 +95,9 @@ export function PortfolioScreen() {
     );
   }
 
-  if (activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL) {
+  if (activeTemplate === TEMPLATE_IDS.STUDIO_AMBER) {
     return (
-      <SwissEditorialTemplate
+      <StudioAmberTemplate
         profile={peopleProfile}
         extras={peopleExtras}
         navbar={navbar}

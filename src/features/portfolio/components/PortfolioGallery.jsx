@@ -23,6 +23,8 @@ export function PortfolioGallery({ profile }) {
   const [selectedImage, setSelectedImage] = useState(null);
   const images = profile?.images || [];
 
+  if (images.length === 0) return null;
+
   return (
     <section
       id="showcase"

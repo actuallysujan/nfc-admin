@@ -30,22 +30,20 @@ function TemplateMiniPreview({ template }) {
     );
   }
 
-  if (template.id === TEMPLATE_IDS.SWISS_EDITORIAL) {
+  if (template.id === TEMPLATE_IDS.STUDIO_AMBER) {
     return (
-      <div className="mb-3 overflow-hidden rounded-xl border border-white/15 bg-[#141414] p-2">
-        <div className="mb-1.5 grid grid-cols-12 gap-1.5">
-          <div className="col-span-7 bg-[#f5efe4] p-1.5">
-            <div className="h-2 w-12 bg-[#111111]" />
-            <div className="mt-1 h-1.5 w-8 bg-[#d93025]" />
+      <div className="mb-3 overflow-hidden rounded-xl border border-[#DDD3C2] bg-[#F7F1E5] p-2.5">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <div className="space-y-1">
+            <div className="h-3 w-14 rounded-xs bg-[#141414]" />
+            <div className="h-1.5 w-10 rounded-full bg-[#EBB424]" />
           </div>
-          <div className="col-span-5 bg-[#d93025] p-1.5">
-            <div className="h-1 w-6 bg-[#111111]" />
-            <div className="mt-1 h-1 w-8 bg-[#111111]" />
-          </div>
+          <div className="h-7 w-8 rounded-md border border-[#141414] bg-[#EBB424]" />
         </div>
-        <div className="grid grid-cols-12 gap-1.5">
-          <div className="col-span-5 h-5 bg-[#f5efe4]" />
-          <div className="col-span-7 h-5 border border-white/20 bg-[#111111]" />
+        <div className="grid grid-cols-3 gap-1">
+          <div className="h-3.5 rounded-xs bg-[#141414]" />
+          <div className="h-3.5 rounded-xs bg-[#E0522B]" />
+          <div className="h-3.5 rounded-xs bg-[#EBB424]" />
         </div>
       </div>
     );

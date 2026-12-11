@@ -11,11 +11,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { TEMPLATE_IDS } from "@/features/portfolio/templates/template.constants";
 
-const NAV_LINKS = [
+const PEOPLE_NAV_LINKS = [
   { href: "#about", label: "About" },
-  { href: "#skills", label: "Skills & Career" },
-  { href: "#showcase", label: "Showcase" },
+  { href: "#showcase", label: "Gallery" },
   { href: "#contact", label: "Contact" },
+];
+
+const DEVELOPER_NAV_LINKS = [
+  { href: "#career", label: "Career" },
+  { href: "#skills", label: "Skills" },
+  { href: "#projects", label: "Projects" },
+  { href: "#dev-contact", label: "Contact" },
 ];
 
 export function PublicPortfolioNavbar({
@@ -28,7 +34,9 @@ export function PublicPortfolioNavbar({
   const isDeveloper = activeView === "developer";
   const isTerracotta =
     !isDeveloper && activeTemplate === TEMPLATE_IDS.TERRACOTTA_EDITORIAL;
-  const isSwiss = !isDeveloper && activeTemplate === TEMPLATE_IDS.SWISS_EDITORIAL;
+  const isStudio =
+    !isDeveloper && activeTemplate === TEMPLATE_IDS.STUDIO_AMBER;
+  const navLinks = isDeveloper ? DEVELOPER_NAV_LINKS : PEOPLE_NAV_LINKS;
 
   const handleCopyLink = async () => {
     try {
@@ -47,8 +55,8 @@ export function PublicPortfolioNavbar({
           ? "border-sky-200 bg-white/95"
           : isTerracotta
             ? "border-[#D8C7B8] bg-[#FAF4EC]/95"
-            : isSwiss
-              ? "border-[#d93025]/40 bg-[#141414]/95"
+            : isStudio
+              ? "border-[#DDD3C2] bg-[#F7F1E5]/95"
               : "border-white/10 bg-[#09090b]/90"
       }`}
     >
@@ -60,8 +68,8 @@ export function PublicPortfolioNavbar({
                 ? "bg-sky-500 text-white"
                 : isTerracotta
                   ? "bg-[#CE5A28] text-[#FAF4EC]"
-                  : isSwiss
-                    ? "bg-[#d93025] text-white"
+                  : isStudio
+                    ? "bg-[#E0522B] text-[#F7F1E5]"
                     : "bg-amber-500 text-zinc-950"
             }`}
           >
@@ -73,8 +81,8 @@ export function PublicPortfolioNavbar({
                 ? "text-slate-900"
                 : isTerracotta
                   ? "font-bold text-[#CE5A28]"
-                  : isSwiss
-                    ? "text-[#f5efe4]"
+                  : isStudio
+                    ? "font-bold text-[#141414]"
                     : "text-amber-400"
             }`}
           >
@@ -83,7 +91,7 @@ export function PublicPortfolioNavbar({
         </a>
 
         <nav className="hidden items-center gap-6 lg:flex">
-          {NAV_LINKS.map((link) => (
+          {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
@@ -92,8 +100,8 @@ export function PublicPortfolioNavbar({
                   ? "text-slate-600 hover:text-sky-600"
                   : isTerracotta
                     ? "text-[#3E3732] hover:text-[#CE5A28]"
-                    : isSwiss
-                      ? "text-zinc-300 hover:text-[#d93025]"
+                    : isStudio
+                      ? "text-[#423C34] hover:text-[#E0522B]"
                       : "text-zinc-300 hover:text-amber-400"
               }`}
             >
@@ -150,8 +158,8 @@ export function PublicPortfolioNavbar({
                   ? "bg-sky-500 text-white hover:bg-sky-600"
                   : isTerracotta
                     ? "bg-[#CE5A28] text-[#FAF4EC] hover:bg-[#B44A1D]"
-                    : isSwiss
-                      ? "bg-[#d93025] text-white hover:bg-[#b91c1c]"
+                    : isStudio
+                      ? "bg-[#EBB424] text-[#141414] hover:bg-[#dca519]"
                       : "bg-amber-500 text-zinc-950 hover:bg-amber-400"
             }`}
           >

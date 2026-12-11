@@ -368,14 +368,15 @@ export function TerracottaEditorialTemplate({ profile, extras, navbar }) {
           </div>
         </SlideCard>
 
-        {/* 05. GALLERY SHOWCASE (MAX 4 ITEMS W/ MAX 1 VIDEO + EMPTY SPACES) */}
-        <SlideCard
-          id="showcase"
-          handle={handleTag}
-          leftTop="star"
-          rightTop="Personal Portfolio"
-          rightBottom="05"
-        >
+        {/* 05. GALLERY SHOWCASE (MAX 4 ITEMS W/ MAX 1 VIDEO) */}
+        {images.length > 0 && (
+          <SlideCard
+            id="showcase"
+            handle={handleTag}
+            leftTop="star"
+            rightTop="Personal Portfolio"
+            rightBottom="05"
+          >
           <div className="grid items-start gap-6 md:grid-cols-12">
             <div className="flex h-full flex-col justify-between space-y-4 md:col-span-4">
               <div className="space-y-3">
@@ -459,6 +460,7 @@ export function TerracottaEditorialTemplate({ profile, extras, navbar }) {
             </div>
           </div>
         </SlideCard>
+        )}
 
         {/* 06. CONTACT NOW SLIDE */}
         <SlideCard
